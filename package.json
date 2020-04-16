@@ -1,0 +1,49 @@
+{
+  "name": "@aegis-framework/melan",
+  "version": "0.1.0",
+  "description": "Minimal Aegis Framework compatible with Serverless functions",
+  "main": "index.js",
+  "scripts": {
+	"build": "yarn tsc",
+	"docs": "yarn typedoc --out docs src"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+ssh://git@gitlab.com/AegisFramework/Melan.git"
+  },
+  "keywords": [
+    "aegis",
+    "aws",
+    "lambda",
+    "serverless",
+    "web",
+    "framework"
+  ],
+  "author": "Diego Islas Ocampo",
+  "license": "MIT",
+  "bugs": {
+    "url": "https://gitlab.com/AegisFramework/Melan/issues"
+  },
+  "homepage": "https://aegisframework.com/",
+  "devDependencies": {
+    "@types/bcrypt": "^3.0.0",
+    "@types/node": "^13.11.1",
+    "@typescript-eslint/eslint-plugin": "^2.28.0",
+    "@typescript-eslint/parser": "^2.28.0",
+    "aws-sdk": "^2.656.0",
+    "eslint": "^6.8.0",
+    "typedoc": "^0.17.4",
+    "typescript": "^3.8.3"
+  },
+  "dependencies": {
+    "bcrypt": "^4.0.1",
+    "branca": "^0.3.0"
+  },
+  "files": [
+    "README.md",
+    "LICENSE",
+    "package.json",
+    "index.js",
+    "lib/*"
+  ]
+}
