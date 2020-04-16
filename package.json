@@ -41,7 +41,7 @@
   },
   "files": [
     "README.md",
-    "LICENSE",
+    "LICENSE.md",
     "package.json",
     "index.js",
     "lib/*"
