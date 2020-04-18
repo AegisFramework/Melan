@@ -1,0 +1,82 @@
+const Status: Record<number, string> = {
+	100: 'CONTINUE',
+	200: 'OK',
+	201: 'CREATED',
+	400: 'BAD_REQUEST',
+	401: 'UNAUTHORIZED',
+	403: 'FORBIDDEN',
+	404: 'NOT_FOUND'
+};
+
+interface ErrorInterface {
+	code: number;
+	type?: string;
+	message?: string;
+}
+
+class Response {
+	private _status: string = 'OK';
+	private _code: number = 200;
+	private _type: string = '';
+	private _body: Record<string, string | number | null | object>;
+	private _headers: Record<string, string | number>;
+	private _callback: Function;
+	private _context: any
+
+	constructor (context: any, callback: Function) {
+		this._context = context;
+		this._body = {};
+		this._headers = {};
+		this._callback = callback;
+	}
+
+	public status (status: string): void {
+		this._status = status;
+	}
+
+	public code (code: number): void {
+		this._code = code;
+	}
+
+	public body (data: Record<string, string | number | null | object>): void {
+		this._body = {...this._body, ...data};
+	}
+
+	public headers (): Record<string, string | number> {
+		return this._headers;
+	}
+
+	public header (key: string, value: string): void {
+		this._headers[key] = value;
+	}
+
+	public send (): void {
+		const data = this.toJSON ();
+		if (this._code >= 300) {
+			this._callback.apply(this._context, [JSON.stringify({ type: 'SERVER_ERROR', ...data })]);
+		} else {
+			this._callback.apply(this._context, [null, data]);
+		}
+	}
+
+	public error (error: ErrorInterface): void {
+		this.code (error.code);
+		this.status (Status[error.code]);
+		this.body ({
+			message: error.message || '',
+			type: error.type || ''
+		});
+		this.send ();
+	}
+
+	public toJSON (): Record<string, string | number | null | object> {
+		return {
+			code: this._code,
+			status: this._status,
+			headers: this._headers,
+			body: this._body
+		};
+	}
+}
+
+export = Response;

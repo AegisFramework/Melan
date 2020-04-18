@@ -61,5 +61,48 @@ let { token, payload } = Token.create({
 let { token, payload } = Token.read(token, 3600);
 ```
 
+# AWS Mapping Templates
+The following mapping templates need to be setup in your API Gateway:
+
+## Request
+
+```
+{
+  "method": "$context.httpMethod",
+  "url": "$context.path",
+  "body" : $input.json('$'),
+  "pathParameters": {
+    #foreach($param in $input.params().path.keySet())
+    "$param": "$util.escapeJavaScript($input.params().header.get($param))" #if($foreach.hasNext),#end
+
+    #end
+  },
+  "queryParameters": {
+    #foreach($param in $input.params().querystring.keySet())
+    "$param": "$util.escapeJavaScript($input.params().header.get($param))" #if($foreach.hasNext),#end
+
+    #end
+  },
+  "headers": {
+    #foreach($param in $input.params().header.keySet())
+    "$param": "$util.escapeJavaScript($input.params().header.get($param))" #if($foreach.hasNext),#end
+
+    #end
+  }
+}
+```
+
+## Response
+
+```
+#set ($errorMessageObj = $util.parseJson($input.path('$.errorMessage')))
+{
+    "code" : $errorMessageObj.code,
+	"status" : "$errorMessageObj.status",
+	"type": "$errorMessageObj.type",
+    "message" : "$errorMessageObj.body.message"
+}
+```
+
 # License
 Melan is a Open Source Software project released under the MIT License.

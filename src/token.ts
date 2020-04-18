@@ -29,7 +29,7 @@ class Token {
 	public static read (token: string, ttl: number): TokenInstance;
 	public static read (token: string, ttl?: number): TokenInstance {
 		let content = null;
-		if (typeof ttl !== 'undefined') {
+		if (typeof ttl !== 'number') {
 			content = Token.instance().decode(token);
 		} else {
 			content = Token.instance().decode(token, ttl);

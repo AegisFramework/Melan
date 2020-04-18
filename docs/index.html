@@ -72,13 +72,12 @@
 					<h1>Usage</h1>
 				</a>
 				<p>Melan is provided as a NodeJS library.</p>
-				<pre><code class="language-javascript"><span class="hljs-keyword">const</span> { Token, Password, Secrets } = <span class="hljs-built_in">require</span> (<span class="hljs-string">'@aegis-framework/melan'</span>);
+				<pre><code class="language-javascript"><span class="hljs-keyword">const</span> { Password, Secrets, Token } = <span class="hljs-built_in">require</span> (<span class="hljs-string">'@aegis-framework/melan'</span>);
 
 <span class="hljs-comment">// If you want to avoid any overhead of requiring all the modules when you only need one</span>
-<span class="hljs-keyword">const</span> Token = <span class="hljs-built_in">require</span> (<span class="hljs-string">'@aegis-framework/melan/lib/token'</span>);
-<span class="hljs-keyword">const</span> Password = <span class="hljs-built_in">require</span> (<span class="hljs-string">'@aegis-framework/melan/lib/token'</span>);
-<span class="hljs-keyword">const</span> Secrets = <span class="hljs-built_in">require</span> (<span class="hljs-string">'@aegis-framework/melan/lib/token'</span>);
-</code></pre>
+<span class="hljs-keyword">const</span> Password = <span class="hljs-built_in">require</span> (<span class="hljs-string">'@aegis-framework/melan/lib/password'</span>);
+<span class="hljs-keyword">const</span> Secrets = <span class="hljs-built_in">require</span> (<span class="hljs-string">'@aegis-framework/melan/lib/secrets'</span>);
+<span class="hljs-keyword">const</span> Token = <span class="hljs-built_in">require</span> (<span class="hljs-string">'@aegis-framework/melan/lib/token'</span>);</code></pre>
 				<a href="#password" id="password" style="color: inherit; text-decoration: none;">
 					<h2>Password</h2>
 				</a>
@@ -91,6 +90,9 @@
 					<h2>Secrets</h2>
 				</a>
 				<pre><code class="language-javascript"><span class="hljs-keyword">const</span> Secrets = <span class="hljs-built_in">require</span> (<span class="hljs-string">'@aegis-framework/melan/lib/secrets'</span>);
+
+<span class="hljs-comment">// Define a config.json for non-production environment</span>
+Secrets.config(__basename + <span class="hljs-string">'/config.json'</span>);
 
 <span class="hljs-keyword">const</span> [user, password] = Secrets.get(<span class="hljs-string">'DB_USER'</span>, <span class="hljs-string">'DB_PASSWORD'</span>);</code></pre>
 				<a href="#token" id="token" style="color: inherit; text-decoration: none;">
@@ -115,10 +117,50 @@ Token.key(<span class="hljs-string">'SetHereA32Bit/CharacterSecretKey'</span>);
 <span class="hljs-comment">// to the payload it contained. If the token has already expired, this will throw</span>
 <span class="hljs-comment">// an exception.</span>
 <span class="hljs-keyword">let</span> { token, payload } = Token.read(token, <span class="hljs-number">3600</span>);</code></pre>
+				<a href="#aws-mapping-templates" id="aws-mapping-templates" style="color: inherit; text-decoration: none;">
+					<h1>AWS Mapping Templates</h1>
+				</a>
+				<p>The following mapping templates need to be setup in your API Gateway:</p>
+				<a href="#request" id="request" style="color: inherit; text-decoration: none;">
+					<h2>Request</h2>
+				</a>
+				<pre><code>{
+  "method": "$context.httpMethod",
+  "url": "$context.path",
+  "body" : $input.json('$'),
+  "pathParameters": {
+    <span class="hljs-function"><span class="hljs-keyword">#</span><span class="hljs-title">foreach</span><span class="hljs-params">($<span class="hljs-variable">param</span> <span class="hljs-variable">in</span> $<span class="hljs-variable">input</span>.<span class="hljs-variable">params</span>()</span></span>.path.keySet())
+    "$param": "$util.escapeJavaScript($input.params().header.get($param))" <span class="hljs-function"><span class="hljs-keyword">#</span><span class="hljs-title">if</span><span class="hljs-params">($<span class="hljs-variable">foreach</span>.<span class="hljs-variable">hasNext</span>)</span></span>,#end
+
+    #end
+  },
+  "queryParameters": {
+    <span class="hljs-function"><span class="hljs-keyword">#</span><span class="hljs-title">foreach</span><span class="hljs-params">($<span class="hljs-variable">param</span> <span class="hljs-variable">in</span> $<span class="hljs-variable">input</span>.<span class="hljs-variable">params</span>()</span></span>.querystring.keySet())
+    "$param": "$util.escapeJavaScript($input.params().header.get($param))" <span class="hljs-function"><span class="hljs-keyword">#</span><span class="hljs-title">if</span><span class="hljs-params">($<span class="hljs-variable">foreach</span>.<span class="hljs-variable">hasNext</span>)</span></span>,#end
+
+    #end
+  },
+  "headers": {
+    <span class="hljs-function"><span class="hljs-keyword">#</span><span class="hljs-title">foreach</span><span class="hljs-params">($<span class="hljs-variable">param</span> <span class="hljs-variable">in</span> $<span class="hljs-variable">input</span>.<span class="hljs-variable">params</span>()</span></span>.header.keySet())
+    "$param": "$util.escapeJavaScript($input.params().header.get($param))" <span class="hljs-function"><span class="hljs-keyword">#</span><span class="hljs-title">if</span><span class="hljs-params">($<span class="hljs-variable">foreach</span>.<span class="hljs-variable">hasNext</span>)</span></span>,#end
+
+    #end
+  }
+}</code></pre>
+				<a href="#response" id="response" style="color: inherit; text-decoration: none;">
+					<h2>Response</h2>
+				</a>
+				<pre><code><span class="hljs-selector-id">#set</span> (<span class="hljs-variable">$errorMessageObj</span> = <span class="hljs-variable">$util</span>.parseJson(<span class="hljs-variable">$input</span>.path(<span class="hljs-string">'$.errorMessage'</span>)))
+{
+    <span class="hljs-string">"code"</span> : <span class="hljs-variable">$errorMessageObj</span><span class="hljs-selector-class">.code</span>,
+    <span class="hljs-string">"status"</span> : <span class="hljs-string">"$errorMessageObj.status"</span>,
+    <span class="hljs-string">"type"</span>: <span class="hljs-string">"$errorMessageObj.type"</span>,
+    <span class="hljs-string">"message"</span> : <span class="hljs-string">"$errorMessageObj.body.message"</span>
+}</code></pre>
 				<a href="#license" id="license" style="color: inherit; text-decoration: none;">
 					<h1>License</h1>
 				</a>
-				<p>Monogatari is a Free Open Source Software project released under the MIT License.</p>
+				<p>Melan is a Open Source Software project released under the MIT License.</p>
 			</div>
 		</div>
 		<div class="col-4 col-menu menu-sticky-wrap menu-highlight">
@@ -128,7 +170,19 @@ Token.key(<span class="hljs-string">'SetHereA32Bit/CharacterSecretKey'</span>);
 						<a href="globals.html"><em>Globals</em></a>
 					</li>
 					<li class=" tsd-kind-module">
+						<a href="modules/_database_.html">&quot;database&quot;</a>
+					</li>
+					<li class=" tsd-kind-module">
 						<a href="modules/_password_.html">&quot;password&quot;</a>
+					</li>
+					<li class=" tsd-kind-module">
+						<a href="modules/_request_.html">&quot;request&quot;</a>
+					</li>
+					<li class=" tsd-kind-module">
+						<a href="modules/_response_.html">&quot;response&quot;</a>
+					</li>
+					<li class=" tsd-kind-module">
+						<a href="modules/_router_.html">&quot;router&quot;</a>
 					</li>
 					<li class=" tsd-kind-module">
 						<a href="modules/_secrets_.html">&quot;secrets&quot;</a>
@@ -152,6 +206,7 @@ Token.key(<span class="hljs-string">'SetHereA32Bit/CharacterSecretKey'</span>);
 			<ul class="tsd-legend">
 				<li class="tsd-kind-object-literal"><span class="tsd-kind-icon">Object literal</span></li>
 				<li class="tsd-kind-variable"><span class="tsd-kind-icon">Variable</span></li>
+				<li class="tsd-kind-type-alias"><span class="tsd-kind-icon">Type alias</span></li>
 			</ul>
 			<ul class="tsd-legend">
 				<li class="tsd-kind-interface"><span class="tsd-kind-icon">Interface</span></li>
