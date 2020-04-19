@@ -64,9 +64,10 @@ class Response {
 	public error (error: ErrorInterface): void {
 		this.code (error.code);
 		this.status (Status[error.code]);
+		this._type = error.type || '';
 		this.body ({
 			message: error.message || '',
-			type: error.type || ''
+			type: this._type
 		});
 		this.send ();
 	}
