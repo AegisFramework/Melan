@@ -5,7 +5,9 @@ const Status: Record<number, string> = {
 	400: 'BAD_REQUEST',
 	401: 'UNAUTHORIZED',
 	403: 'FORBIDDEN',
-	404: 'NOT_FOUND'
+	404: 'NOT_FOUND',
+	409: 'CONFLICT',
+	500: 'SERVER_ERROR'
 };
 
 interface ErrorInterface {
@@ -53,7 +55,7 @@ class Response {
 	public send (): void {
 		const data = this.toJSON ();
 		if (this._code >= 300) {
-			this._callback.apply(this._context, [JSON.stringify({ type: 'SERVER_ERROR', ...data })]);
+			this._callback.apply(this._context, [JSON.stringify({ type: this._type || 'SERVER_ERROR', ...data })]);
 		} else {
 			this._callback.apply(this._context, [null, data]);
 		}

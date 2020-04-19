@@ -94,6 +94,24 @@ The following mapping templates need to be setup in your API Gateway:
 
 ## Response
 
+### Headers
+```
+integration.response.body.headers
+```
+
+### Success Response
+```
+#set($body = $input.path('$.body'))
+{
+#foreach($key in $body.keySet())
+"$key" : "$util.escapeJavaScript($body.get($key))"
+#if($foreach.hasNext),#end
+#end
+}
+```
+
+### Error Response
+
 ```
 #set ($errorMessageObj = $util.parseJson($input.path('$.errorMessage')))
 {
