@@ -73,13 +73,13 @@ The following mapping templates need to be setup in your API Gateway:
   "body" : $input.json('$'),
   "pathParameters": {
     #foreach($param in $input.params().path.keySet())
-    "$param": "$util.escapeJavaScript($input.params().header.get($param))" #if($foreach.hasNext),#end
+    "$param": "$util.escapeJavaScript($input.params().path.get($param))" #if($foreach.hasNext),#end
 
     #end
   },
   "queryParameters": {
     #foreach($param in $input.params().querystring.keySet())
-    "$param": "$util.escapeJavaScript($input.params().header.get($param))" #if($foreach.hasNext),#end
+    "$param": "$util.escapeJavaScript($input.params().querystring.get($param))" #if($foreach.hasNext),#end
 
     #end
   },
