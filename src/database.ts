@@ -55,9 +55,10 @@ class Database {
 			this._instance.sequelize = sequelize;
 			this._instance.Sequelize = Sequelize;
 			this._instance.DataTypes = DataTypes;
+			return this._instance;
+		} else {
+			return this._instance;
 		}
-
-		return this._instance;
 	}
 
 	public static async models (models: Record<string, string>): Promise<Record<string, Model>> {
