@@ -1,12 +1,18 @@
 import Response from './response';
 import Request from './request';
-interface SimpleEvent {
-    method: string;
-    url: string;
-    body: Record<string, string | number | object | null>;
-    headers: Record<string, string>;
-    queryParameters: Record<string, string | number>;
-    pathParameters: Record<string, string | number>;
+interface APIGatewayEvent {
+    resource: string;
+    path: string;
+    httpMethod: string;
+    headers: Record<string, any>;
+    multiValueHeaders: Record<string, any[]>;
+    queryStringParameters: Record<string, any>;
+    multiValueQueryStringParameters: Record<string, any[]>;
+    pathParameters: Record<string, any>;
+    stageVariables: Record<string, any>;
+    requestContext: Record<string, any>;
+    body: Record<string, any>;
+    isBase64Encoded: boolean;
 }
 declare class Router {
     private _event;
@@ -15,12 +21,12 @@ declare class Router {
     private _response;
     private _request;
     static mime(extension: string): string;
-    constructor(event: SimpleEvent, context: any, callback: Function);
+    constructor(event: APIGatewayEvent, context: Record<string, any>, callback: Function);
     get request(): Request;
     get response(): Response;
-    authorize(ttl: number, secretKey?: string): Promise<{
+    authorize(ttl: number, secretKey?: string, sessionKey?: string): Promise<{
         token: string;
-        payload: object;
+        payload: Record<string, any>;
     }>;
     serve(callback: Function): Promise<void>;
 }

@@ -1,15 +1,17 @@
 class Request {
 
 	private _method: string;
-	private _url: string;
+	private _domain: string;
+	private _resource: string;
 	private _headers: Record<string, string>;
 	private _queryParameters: Record<string, string | number>;
 	private _pathParameters: Record<string, string | number>;
 	private _data: Record<string, string | number | object | null>;
 
-	constructor (method: string, url: string, headers: Record<string, string>, data: Record<string, string | number | object | null>, queryParameters: Record<string, string | number>, pathParameters: Record<string, string | number>) {
+	constructor (method: string, domain: string, resource: string, headers: Record<string, string>, data: Record<string, string | number | object | null>, queryParameters: Record<string, string | number>, pathParameters: Record<string, string | number>) {
 		this._method = method;
-		this._url = url;
+		this._domain = domain;
+		this._resource = resource;
 		this._headers = headers;
 
 		if (method === 'GET') {
@@ -57,8 +59,12 @@ class Request {
 		return this._method;
 	}
 
-	get url (): string {
-		return this._url;
+	get domain (): string {
+		return this._domain;
+	}
+
+	get resource (): string {
+		return this._resource;
 	}
 
 	get path (): Record<string, string | number> {

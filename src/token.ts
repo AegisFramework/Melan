@@ -7,7 +7,7 @@ interface Branca {
 
 interface TokenInstance {
 	token: string;
-	payload: object;
+	payload: Record<string, any>;
 }
 
 class Token {
@@ -39,14 +39,14 @@ class Token {
 		return Token.create(payload);
 	}
 
-	public static create (payload: object): TokenInstance {
+	public static create (payload: Record<string, any>): TokenInstance {
 		return {
 			token: Token.instance().encode(JSON.stringify(payload)),
 			payload,
 		};
 	}
 
-	public static payload (token: string, payload?: object): TokenInstance {
+	public static payload (token: string, payload?: Record<string, any>): TokenInstance {
 		if (typeof payload !== 'undefined') {
 			const previousPayload = Token.read(token).payload;
 			return Token.create({

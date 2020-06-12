@@ -44,7 +44,10 @@ class Response {
 		this._body = {...this._body, ...data};
 	}
 
-	public headers (): Record<string, string | number> {
+	public headers (headers?: Record<string, string | number>): Record<string, string | number> {
+		if (typeof headers !== 'undefined') {
+			this._headers = Object.assign (this._headers, headers);
+		}
 		return this._headers;
 	}
 
@@ -55,9 +58,24 @@ class Response {
 	public send (): void {
 		const data = this.toJSON ();
 		if (this._code >= 300) {
-			this._callback.apply(this._context, [JSON.stringify({ type: this._type || 'SERVER_ERROR', ...data })]);
+			this._callback.apply(this._context, [
+				{
+					statusCode: this._code,
+					headers: this._headers,
+					body: JSON.stringify({
+						code: this._code,
+						status: this._status,
+						type: this._type || 'SERVER_ERROR',
+						...data,
+					}),
+				}
+			]);
 		} else {
-			this._callback.apply(this._context, [null, data]);
+			this._callback.apply(this._context, [null, {
+				statusCode: this._code,
+				headers: this._headers,
+				body: JSON.stringify(data),
+			}]);
 		}
 	}
 
@@ -73,12 +91,7 @@ class Response {
 	}
 
 	public toJSON (): Record<string, string | number | null | object> {
-		return {
-			code: this._code,
-			status: this._status,
-			headers: this._headers,
-			body: this._body
-		};
+		return this._body;
 	}
 }
 

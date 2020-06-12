@@ -6,4 +6,8 @@ module.exports = {
 	Router: require('./lib/router'),
 	Token: require('./lib/token'),
 	Secrets: require('./lib/secrets'),
+	Text: require('./lib/text'),
+	FileStorage: require('./lib/file-storage'),
+	FileStorageAdapter: require('./lib/file-storage-adapter'),
+	FileStorageAdapters: require('./lib/StorageAdapter')
 };

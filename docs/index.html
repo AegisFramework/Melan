@@ -130,13 +130,13 @@ Token.key(<span class="hljs-string">'SetHereA32Bit/CharacterSecretKey'</span>);
   "body" : $input.json('$'),
   "pathParameters": {
     <span class="hljs-function"><span class="hljs-keyword">#</span><span class="hljs-title">foreach</span><span class="hljs-params">($<span class="hljs-variable">param</span> <span class="hljs-variable">in</span> $<span class="hljs-variable">input</span>.<span class="hljs-variable">params</span>()</span></span>.path.keySet())
-    "$param": "$util.escapeJavaScript($input.params().header.get($param))" <span class="hljs-function"><span class="hljs-keyword">#</span><span class="hljs-title">if</span><span class="hljs-params">($<span class="hljs-variable">foreach</span>.<span class="hljs-variable">hasNext</span>)</span></span>,#end
+    "$param": "$util.escapeJavaScript($input.params().path.get($param))" <span class="hljs-function"><span class="hljs-keyword">#</span><span class="hljs-title">if</span><span class="hljs-params">($<span class="hljs-variable">foreach</span>.<span class="hljs-variable">hasNext</span>)</span></span>,#end
 
     #end
   },
   "queryParameters": {
     <span class="hljs-function"><span class="hljs-keyword">#</span><span class="hljs-title">foreach</span><span class="hljs-params">($<span class="hljs-variable">param</span> <span class="hljs-variable">in</span> $<span class="hljs-variable">input</span>.<span class="hljs-variable">params</span>()</span></span>.querystring.keySet())
-    "$param": "$util.escapeJavaScript($input.params().header.get($param))" <span class="hljs-function"><span class="hljs-keyword">#</span><span class="hljs-title">if</span><span class="hljs-params">($<span class="hljs-variable">foreach</span>.<span class="hljs-variable">hasNext</span>)</span></span>,#end
+    "$param": "$util.escapeJavaScript($input.params().querystring.get($param))" <span class="hljs-function"><span class="hljs-keyword">#</span><span class="hljs-title">if</span><span class="hljs-params">($<span class="hljs-variable">foreach</span>.<span class="hljs-variable">hasNext</span>)</span></span>,#end
 
     #end
   },
@@ -187,7 +187,19 @@ Token.key(<span class="hljs-string">'SetHereA32Bit/CharacterSecretKey'</span>);
 						<a href="globals.html"><em>Globals</em></a>
 					</li>
 					<li class=" tsd-kind-module">
+						<a href="modules/_storageadapter_aws_.html">&quot;<wbr>Storage<wbr>Adapter/AWS&quot;</a>
+					</li>
+					<li class=" tsd-kind-module">
+						<a href="modules/_storageadapter_index_.html">&quot;<wbr>Storage<wbr>Adapter/index&quot;</a>
+					</li>
+					<li class=" tsd-kind-module">
 						<a href="modules/_database_.html">&quot;database&quot;</a>
+					</li>
+					<li class=" tsd-kind-module">
+						<a href="modules/_file_storage_.html">&quot;file-<wbr>storage&quot;</a>
+					</li>
+					<li class=" tsd-kind-module">
+						<a href="modules/_file_storage_adapter_.html">&quot;file-<wbr>storage-<wbr>adapter&quot;</a>
 					</li>
 					<li class=" tsd-kind-module">
 						<a href="modules/_password_.html">&quot;password&quot;</a>
@@ -205,7 +217,13 @@ Token.key(<span class="hljs-string">'SetHereA32Bit/CharacterSecretKey'</span>);
 						<a href="modules/_secrets_.html">&quot;secrets&quot;</a>
 					</li>
 					<li class=" tsd-kind-module">
+						<a href="modules/_text_.html">&quot;text&quot;</a>
+					</li>
+					<li class=" tsd-kind-module">
 						<a href="modules/_token_.html">&quot;token&quot;</a>
+					</li>
+					<li class=" tsd-kind-module">
+						<a href="modules/_util_.html">&quot;util&quot;</a>
 					</li>
 				</ul>
 			</nav>
@@ -226,10 +244,11 @@ Token.key(<span class="hljs-string">'SetHereA32Bit/CharacterSecretKey'</span>);
 				<li class="tsd-kind-type-alias"><span class="tsd-kind-icon">Type alias</span></li>
 			</ul>
 			<ul class="tsd-legend">
-				<li class="tsd-kind-interface"><span class="tsd-kind-icon">Interface</span></li>
+				<li class="tsd-kind-class"><span class="tsd-kind-icon">Class</span></li>
+				<li class="tsd-kind-class tsd-has-type-parameter"><span class="tsd-kind-icon">Class with type parameter</span></li>
 			</ul>
 			<ul class="tsd-legend">
-				<li class="tsd-kind-class"><span class="tsd-kind-icon">Class</span></li>
+				<li class="tsd-kind-interface"><span class="tsd-kind-icon">Interface</span></li>
 			</ul>
 		</div>
 	</div>

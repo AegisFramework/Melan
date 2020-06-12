@@ -15,7 +15,7 @@ declare class Response {
     status(status: string): void;
     code(code: number): void;
     body(data: Record<string, string | number | null | object>): void;
-    headers(): Record<string, string | number>;
+    headers(headers?: Record<string, string | number>): Record<string, string | number>;
     header(key: string, value: string): void;
     send(): void;
     error(error: ErrorInterface): void;

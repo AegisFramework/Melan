@@ -4,7 +4,7 @@ interface Branca {
 }
 interface TokenInstance {
     token: string;
-    payload: object;
+    payload: Record<string, any>;
 }
 declare class Token {
     private static _key;
@@ -13,7 +13,7 @@ declare class Token {
     static key(key: string): void;
     static read(token: string): TokenInstance;
     static read(token: string, ttl: number): TokenInstance;
-    static create(payload: object): TokenInstance;
-    static payload(token: string, payload?: object): TokenInstance;
+    static create(payload: Record<string, any>): TokenInstance;
+    static payload(token: string, payload?: Record<string, any>): TokenInstance;
 }
 export = Token;

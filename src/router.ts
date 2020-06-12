@@ -9,18 +9,25 @@ import Request from './request';
 import Secrets from './secrets';
 import Token from './token';
 
-interface SimpleEvent {
-	method: string;
-	url: string;
-	body: Record<string, string | number | object | null>;
-	headers: Record<string, string>;
-	queryParameters: Record<string, string | number>;
-	pathParameters: Record<string, string | number>;
+interface APIGatewayEvent {
+	resource: string;
+	path: string;
+	httpMethod: string;
+	headers: Record<string, any>;
+	multiValueHeaders: Record<string, any[]>;
+	queryStringParameters: Record<string, any>;
+	multiValueQueryStringParameters: Record<string, any[]>;
+	pathParameters: Record<string, any>;
+	stageVariables: Record<string, any>;
+	requestContext: Record<string, any>;
+	body: Record<string, any>;
+	isBase64Encoded: boolean;
 }
 
 class Router {
 
-	private _event: SimpleEvent;
+	private _event: APIGatewayEvent;
+
 	private _context: any;
 	private _callback: Function
 	private _response: Response;
@@ -100,12 +107,12 @@ class Router {
 		return 'text/plain';
 	}
 
-	constructor (event: SimpleEvent, context: any, callback: Function) {
+	constructor (event: APIGatewayEvent, context: Record<string, any>, callback: Function) {
 		this._event = event;
-		this._context = context;
+		this._context = event.requestContext;
 		this._callback = callback;
 
-		this._request = new Request (event.method, event.url, event.headers || {}, event.body || {}, event.queryParameters || {}, event.pathParameters || {});
+		this._request = new Request (event.httpMethod, this._context.domainName, this._context.path, event.headers || {}, event.body || {}, event.queryStringParameters || {}, event.pathParameters || {});
 		this._response = new Response (context, callback);
 	}
 
@@ -117,10 +124,10 @@ class Router {
 		return this._response;
 	}
 
-	public async authorize (ttl: number, secretKey: string = 'SECRET_KEY'): Promise<{ token: string; payload: object }> {
+	public async authorize (ttl: number, secretKey: string = 'SECRET_KEY', sessionKey: string = ''): Promise<{ token: string; payload: Record<string, any> }> {
 		let secret;
 		let token = '';
-		let payload = {};
+		let payload: Record<string, any> = {};
 
 		const authorization = this.request.header('Authorization');
 
@@ -152,6 +159,16 @@ class Router {
 				type: 'INVALID_AUTHORIZATION',
 				message: error.message,
 			});
+		}
+
+		if (typeof sessionKey === 'string' && sessionKey !== '') {
+			if (payload.sessionKey !== sessionKey) {
+				this.response.error({
+					code: 403,
+					type: 'TOKEN_INVALIDATED',
+					message: 'This access token has been invalidated, please log in again.',
+				});
+			}
 		}
 
 		return { token, payload };
