@@ -108,6 +108,9 @@ class Router {
 	}
 
 	constructor (event: APIGatewayEvent, context: Record<string, any>, callback: Function) {
+		// Speed up Lambda value return
+		context.callbackWaitsForEmptyEventLoop = false;
+
 		this._event = event;
 		this._context = event.requestContext;
 		this._callback = callback;
