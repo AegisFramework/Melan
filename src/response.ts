@@ -29,7 +29,7 @@ class Response {
 	private _status: string = 'OK';
 	private _code: number = 200;
 	private _type: string = '';
-	private _body: Record<string, string | number | null | object>;
+	private _body: Record<string, string | number | null | object> | Array<any>;
 	private _headers: Record<string, string | number>;
 	private _callback: Function;
 	private _context: any
@@ -49,8 +49,12 @@ class Response {
 		this._code = code;
 	}
 
-	public body (data: Record<string, string | number | null | object>): void {
-		this._body = {...this._body, ...data};
+	public body (data: Record<string, string | number | null | object> | Array<any>): void {
+		if (data instanceof Array ) {
+			this._body = data;
+		} else {
+			this._body = {...data, ...this._body};
+		}
 	}
 
 	public headers (headers?: Record<string, string | number>): Record<string, string | number> {
@@ -99,7 +103,7 @@ class Response {
 		this.send ();
 	}
 
-	public toJSON (): Record<string, string | number | null | object> {
+	public toJSON (): Record<string, string | number | null | object> | Array<any> {
 		return this._body;
 	}
 }

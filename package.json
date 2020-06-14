@@ -1,6 +1,6 @@
 {
   "name": "@aegis-framework/melan",
-  "version": "0.3.2",
+  "version": "0.3.3",
   "description": "Minimal Aegis Framework compatible with Serverless functions",
   "main": "index.js",
   "scripts": {
