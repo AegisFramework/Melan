@@ -2,12 +2,21 @@ const Status: Record<number, string> = {
 	100: 'CONTINUE',
 	200: 'OK',
 	201: 'CREATED',
+	202: 'ACCEPTED',
+	204: 'NO_CONTENT',
+	205: 'RESET_CONTENT',
+	301: 'MOVED_PERMANENTLY',
+	302: 'FOUND',
 	400: 'BAD_REQUEST',
 	401: 'UNAUTHORIZED',
+	402: 'PAYMENT_REQUIRED',
 	403: 'FORBIDDEN',
 	404: 'NOT_FOUND',
+	405: 'METHOD_NOT_ALLOWED',
+	406: 'NOT_ACCEPTABLE',
 	409: 'CONFLICT',
-	500: 'SERVER_ERROR'
+	500: 'SERVER_ERROR',
+	503: 'SERVICE_UNAVAILABLE',
 };
 
 interface ErrorInterface {
@@ -58,7 +67,7 @@ class Response {
 	public send (): void {
 		const data = this.toJSON ();
 		if (this._code >= 300) {
-			this._callback.apply(this._context, [
+			this._callback.apply(this._context, [null,
 				{
 					statusCode: this._code,
 					headers: this._headers,
