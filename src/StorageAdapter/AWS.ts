@@ -80,6 +80,10 @@ class AWS extends FileStorageAdapter {
 				}
 			}
 
+			if (fileExtension === '') {
+				throw new Error('File extension not allowed.');
+			}
+
 			if (typeof name !== 'string') {
 				name = Util.uuid ();
 			}

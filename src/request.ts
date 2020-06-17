@@ -17,7 +17,11 @@ class Request {
 		if (method === 'GET') {
 			this._data = queryParameters;
 		} else {
-			this._data = data;
+			if (typeof data === 'string') {
+				this._data = JSON.parse(data);
+			} else {
+				this._data = data;
+			}
 		}
 
 		this._queryParameters = queryParameters;
