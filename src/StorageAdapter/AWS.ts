@@ -14,12 +14,13 @@ class AWS extends FileStorageAdapter {
 	constructor (configuration: Record<string, any>) {
 		super(configuration);
 
-		const { apiVersion, region, endpoint, credentials, allow, bucket } = Object.assign({
+		const { apiVersion, region, endpoint, credentials, allow, bucket, root } = Object.assign({
 			region: '',
 			endpoint: '',
 			allow: [],
 			apiVersion: 'latest',
 			bucket: '',
+			root: '',
 		}, configuration);
 
 		const config: Record<string, any> = { apiVersion };
@@ -50,9 +51,13 @@ class AWS extends FileStorageAdapter {
 			config.credentials = credentials;
 		}
 
+		if (typeof root === 'string' && root !== '') {
+			this._root = root;
+		}
+
 		if (typeof bucket === 'string' && bucket !== '') {
-			config.bucket = bucket;
 			this._bucket = bucket;
+			config.params = { Bucket: bucket };
 		}
 
 		this._instance = new S3 (config);
@@ -66,23 +71,31 @@ class AWS extends FileStorageAdapter {
 	public async upload (file: string, path: string, name: string): Promise<string>;
 	public async upload (file: string, path: string, name?: string): Promise<string> {
 		return new Promise ((resolve, reject) => {
+			if (file.length === 0) {
+				throw new Error('No data was provided.');
+			}
+
 			const instance = this.instance();
 			const indicator = file.substr(0, 20);
-			const decodedFile = Buffer.from (file, 'base64');
 			let fileExtension = '';
+			let mimeType = '';
 
 
 			for (const mime of this._allowedMimeTypes) {
 				if (indicator.indexOf(mime) > 0) {
 					// eslint-disable-next-line prefer-destructuring
 					fileExtension = mime.split('/')[1];
+					mimeType = mime;
 					break;
 				}
 			}
 
 			if (fileExtension === '') {
-				throw new Error('File extension not allowed.');
+				throw new Error('UNSUPPORTED_FORMAT');
 			}
+
+			const base64Data = file.replace(`data:${mimeType};base64,`, '');
+			const decodedFile = Buffer.from (base64Data, 'base64');
 
 			if (typeof name !== 'string') {
 				name = Util.uuid ();
@@ -93,10 +106,12 @@ class AWS extends FileStorageAdapter {
 					Bucket: this._bucket,
 					Body: decodedFile,
 					Key: `${this._root}${path}${name}.${fileExtension}`,
+					ContentEncoding: 'base64',
+        			ContentType: mimeType,
 				},
 				(error: Error, data: any) => {
 					if (error) {
-						reject (error.message);
+						reject (error);
 					} else {
 						resolve(data.Location);
 					}
