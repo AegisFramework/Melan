@@ -1,4 +1,4 @@
-import KMS from 'aws-sdk/clients/kms';
+import KMS, { DecryptRequest } from 'aws-sdk/clients/kms';
 
 interface SecretsInstance {
 	env: string;
@@ -68,9 +68,17 @@ class Secrets {
 					throw new Error (`The environment variable "${key}" is not defined.`);
 				}
 
-				const decrypted = await kms.decrypt ({
-					CiphertextBlob: Buffer.from (raw, 'base64')
-				}).promise();
+				const req: DecryptRequest = {
+					CiphertextBlob: Buffer.from(raw, 'base64'),
+				};
+
+				if (process.env.AWS_LAMBDA_FUNCTION_NAME) {
+					req.EncryptionContext = {
+						LambdaFunctionName: process.env.AWS_LAMBDA_FUNCTION_NAME,
+					};
+				}
+
+				const decrypted = await kms.decrypt (req).promise();
 
 				const plain = decrypted.Plaintext;
 
