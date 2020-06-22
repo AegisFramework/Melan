@@ -32,6 +32,8 @@ class Router {
 	private _callback: Function
 	private _response: Response;
 	private _request: Request;
+	private _stage: any;
+	private _origins: string[] = [];
 
 	public static mime (extension: string): string {
 		// Text
@@ -114,6 +116,7 @@ class Router {
 		this._event = event;
 		this._context = event.requestContext;
 		this._callback = callback;
+		this._stage = event.stageVariables || {};
 
 		this._request = new Request (event.httpMethod, this._context.domainName, this._context.path, event.headers || {}, event.body || {}, event.queryStringParameters || {}, event.pathParameters || {});
 		this._response = new Response (context, callback);
@@ -127,7 +130,23 @@ class Router {
 		return this._response;
 	}
 
-	public async authorize (ttl: number, secretKey: string = 'SECRET_KEY', sessionKey: string = ''): Promise<{ token: string; payload: Record<string, any> }> {
+	get context (): any {
+		return this._context;
+	}
+
+	get event (): APIGatewayEvent {
+		return this._event;
+	}
+
+	get stage (): any {
+		return this._stage;
+	}
+
+	public allow (...origins: string[]): void {
+		this._origins.concat(origins);
+	}
+
+	public async authorize (ttl: number, sessionKey: string = '', secretKey: string = 'SECRET_KEY'): Promise<{ token: string; payload: Record<string, any> }> {
 		let secret;
 		let token = '';
 		let payload: Record<string, any> = {};
@@ -179,9 +198,29 @@ class Router {
 
 	public async serve (callback: Function): Promise<void> {
 		try {
-			const data = await callback.call(this.response);
-			this.response.body(data);
-			this.response.send();
+			const { origin } = this._event.headers;
+			if (typeof origin === 'string') {
+				if (this._origins.indexOf (origin) === -1 && this._origins.indexOf ('*') === -1) {
+					this.response.error({
+						code: 400,
+						message: `The origin "${origin}" is not allowed to perform actions over this API.`,
+					});
+				} else {
+					const data = await callback.call(this.response);
+
+					if (this._origins.indexOf ('*') > -1) {
+						this.response.allow ('*');
+					} else {
+						this.response.allow (origin);
+					}
+					this.response.body (data);
+					this.response.send ();
+				}
+			} else {
+				const data = await callback.call(this.response);
+				this.response.body (data);
+				this.response.send ();
+			}
 		} catch (error) {
 			this.response.error({
 				code: 500,

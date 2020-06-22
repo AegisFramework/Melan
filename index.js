@@ -7,7 +7,8 @@ module.exports = {
 	Token: require('./lib/token'),
 	Secrets: require('./lib/secrets'),
 	Text: require('./lib/text'),
+	Util: require('./lib/util'),
 	FileStorage: require('./lib/file-storage'),
 	FileStorageAdapter: require('./lib/file-storage-adapter'),
-	FileStorageAdapters: require('./lib/StorageAdapter')
+	FileStorageAdapters: require('./lib/StorageAdapter'),
 };

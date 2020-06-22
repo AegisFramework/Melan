@@ -13,6 +13,6 @@ declare class Secrets {
     static config(path: string): void;
     static environment(): string;
     static get(...keys: string[]): Promise<string[]>;
-    static raw(): object;
+    static raw(): Record<string, string | undefined>;
 }
 export = Secrets;

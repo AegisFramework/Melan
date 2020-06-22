@@ -33,6 +33,7 @@ class Secrets {
 					kms: kmsInstance,
 				};
 			} else {
+				// eslint-disable-next-line @typescript-eslint/no-var-requires
 				const config = require(this._configPath)[process.env.ENVIRONMENT || 'development'];
 				this._instance = {
 					env: ENVIRONMENT.DEVELOPMENT,
@@ -108,7 +109,7 @@ class Secrets {
 		return data;
 	}
 
-	static raw (): object {
+	static raw (): Record<string, string | undefined> {
 		const env = this.environment();
 		if (env === ENVIRONMENT.PRODUCTION || env === ENVIRONMENT.STAGING) {
 			return process.env;

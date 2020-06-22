@@ -19,6 +19,7 @@ declare class Response {
     header(key: string, value: string): void;
     send(): void;
     error(error: ErrorInterface): void;
+    allow(origin: string): void;
     toJSON(): Record<string, string | number | null | object> | Array<any>;
 }
 export = Response;

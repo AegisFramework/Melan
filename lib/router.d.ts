@@ -20,11 +20,17 @@ declare class Router {
     private _callback;
     private _response;
     private _request;
+    private _stage;
+    private _origins;
     static mime(extension: string): string;
     constructor(event: APIGatewayEvent, context: Record<string, any>, callback: Function);
     get request(): Request;
     get response(): Response;
-    authorize(ttl: number, secretKey?: string, sessionKey?: string): Promise<{
+    get context(): any;
+    get event(): APIGatewayEvent;
+    get stage(): any;
+    allow(...origins: string[]): void;
+    authorize(ttl: number, sessionKey?: string, secretKey?: string): Promise<{
         token: string;
         payload: Record<string, any>;
     }>;

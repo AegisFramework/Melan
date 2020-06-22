@@ -103,6 +103,17 @@ class Response {
 		this.send ();
 	}
 
+	public allow (origin: string): void {
+		if (origin === '*') {
+			this.header ('Access-Control-Allow-Origin', origin);
+		} else {
+			this.headers ({
+				'Access-Control-Allow-Origin': origin,
+				'Vary': 'Origin',
+			});
+		}
+	}
+
 	public toJSON (): Record<string, string | number | null | object> | Array<any> {
 		return this._body;
 	}
