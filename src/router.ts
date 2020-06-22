@@ -143,7 +143,7 @@ class Router {
 	}
 
 	public allow (...origins: string[]): void {
-		this._origins.concat(origins);
+		this._origins = this._origins.concat(origins);
 	}
 
 	public async authorize (ttl: number, sessionKey: string = '', secretKey: string = 'SECRET_KEY'): Promise<{ token: string; payload: Record<string, any> }> {
