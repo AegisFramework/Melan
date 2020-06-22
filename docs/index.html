@@ -72,43 +72,43 @@
 					<h1>Usage</h1>
 				</a>
 				<p>Melan is provided as a NodeJS library.</p>
-				<pre><code class="language-javascript"><span class="hljs-keyword">const</span> { Password, Secrets, Token } = <span class="hljs-built_in">require</span> (<span class="hljs-string">'@aegis-framework/melan'</span>);
+				<pre><code class="language-javascript"><span class="hljs-keyword">const</span> { Password, Secrets, Token } = <span class="hljs-built_in">require</span> (<span class="hljs-string">&#x27;@aegis-framework/melan&#x27;</span>);
 
 <span class="hljs-comment">// If you want to avoid any overhead of requiring all the modules when you only need one</span>
-<span class="hljs-keyword">const</span> Password = <span class="hljs-built_in">require</span> (<span class="hljs-string">'@aegis-framework/melan/lib/password'</span>);
-<span class="hljs-keyword">const</span> Secrets = <span class="hljs-built_in">require</span> (<span class="hljs-string">'@aegis-framework/melan/lib/secrets'</span>);
-<span class="hljs-keyword">const</span> Token = <span class="hljs-built_in">require</span> (<span class="hljs-string">'@aegis-framework/melan/lib/token'</span>);</code></pre>
+<span class="hljs-keyword">const</span> Password = <span class="hljs-built_in">require</span> (<span class="hljs-string">&#x27;@aegis-framework/melan/lib/password&#x27;</span>);
+<span class="hljs-keyword">const</span> Secrets = <span class="hljs-built_in">require</span> (<span class="hljs-string">&#x27;@aegis-framework/melan/lib/secrets&#x27;</span>);
+<span class="hljs-keyword">const</span> Token = <span class="hljs-built_in">require</span> (<span class="hljs-string">&#x27;@aegis-framework/melan/lib/token&#x27;</span>);</code></pre>
 				<a href="#password" id="password" style="color: inherit; text-decoration: none;">
 					<h2>Password</h2>
 				</a>
-				<pre><code class="language-javascript"><span class="hljs-keyword">const</span> Password = <span class="hljs-built_in">require</span> (<span class="hljs-string">'@aegis-framework/melan/lib/password'</span>);
+				<pre><code class="language-javascript"><span class="hljs-keyword">const</span> Password = <span class="hljs-built_in">require</span> (<span class="hljs-string">&#x27;@aegis-framework/melan/lib/password&#x27;</span>);
 
-<span class="hljs-keyword">const</span> hash = <span class="hljs-keyword">await</span> Password.hash(<span class="hljs-string">'somePassword'</span>);
+<span class="hljs-keyword">const</span> hash = <span class="hljs-keyword">await</span> Password.hash(<span class="hljs-string">&#x27;somePassword&#x27;</span>);
 
-<span class="hljs-keyword">const</span> match = <span class="hljs-keyword">await</span> Password.compare(<span class="hljs-string">'somePassword'</span>, hash);</code></pre>
+<span class="hljs-keyword">const</span> match = <span class="hljs-keyword">await</span> Password.compare(<span class="hljs-string">&#x27;somePassword&#x27;</span>, hash);</code></pre>
 				<a href="#secrets" id="secrets" style="color: inherit; text-decoration: none;">
 					<h2>Secrets</h2>
 				</a>
-				<pre><code class="language-javascript"><span class="hljs-keyword">const</span> Secrets = <span class="hljs-built_in">require</span> (<span class="hljs-string">'@aegis-framework/melan/lib/secrets'</span>);
+				<pre><code class="language-javascript"><span class="hljs-keyword">const</span> Secrets = <span class="hljs-built_in">require</span> (<span class="hljs-string">&#x27;@aegis-framework/melan/lib/secrets&#x27;</span>);
 
 <span class="hljs-comment">// Define a config.json for non-production environment</span>
-Secrets.config(__basename + <span class="hljs-string">'/config.json'</span>);
+Secrets.config(__basename + <span class="hljs-string">&#x27;/config.json&#x27;</span>);
 
-<span class="hljs-keyword">const</span> [user, password] = Secrets.get(<span class="hljs-string">'DB_USER'</span>, <span class="hljs-string">'DB_PASSWORD'</span>);</code></pre>
+<span class="hljs-keyword">const</span> [user, password] = Secrets.get(<span class="hljs-string">&#x27;DB_USER&#x27;</span>, <span class="hljs-string">&#x27;DB_PASSWORD&#x27;</span>);</code></pre>
 				<a href="#token" id="token" style="color: inherit; text-decoration: none;">
 					<h2>Token</h2>
 				</a>
 				<p>The token class provides a simple way to create encrypted tokens</p>
-				<pre><code class="language-javascript"><span class="hljs-keyword">const</span> Token = <span class="hljs-built_in">require</span> (<span class="hljs-string">'@aegis-framework/melan/lib/token'</span>);
+				<pre><code class="language-javascript"><span class="hljs-keyword">const</span> Token = <span class="hljs-built_in">require</span> (<span class="hljs-string">&#x27;@aegis-framework/melan/lib/token&#x27;</span>);
 
 <span class="hljs-comment">// Set the encryption key</span>
-Token.key(<span class="hljs-string">'SetHereA32Bit/CharacterSecretKey'</span>);
+Token.key(<span class="hljs-string">&#x27;SetHereA32Bit/CharacterSecretKey&#x27;</span>);
 
 <span class="hljs-comment">// Create a token. The create function will return both the token and the payload</span>
 <span class="hljs-comment">// you used to create it.</span>
 <span class="hljs-keyword">let</span> { token, payload } = Token.create({
-    <span class="hljs-attr">user</span>: <span class="hljs-string">'example@example.com'</span>
-    <span class="hljs-attr">scopes</span>: [<span class="hljs-string">'read'</span>, <span class="hljs-string">'write'</span>, <span class="hljs-string">'delete'</span>]
+    <span class="hljs-attr">user</span>: <span class="hljs-string">&#x27;example@example.com&#x27;</span>
+    <span class="hljs-attr">scopes</span>: [<span class="hljs-string">&#x27;read&#x27;</span>, <span class="hljs-string">&#x27;write&#x27;</span>, <span class="hljs-string">&#x27;delete&#x27;</span>]
 });
 
 
@@ -125,24 +125,24 @@ Token.key(<span class="hljs-string">'SetHereA32Bit/CharacterSecretKey'</span>);
 					<h2>Request</h2>
 				</a>
 				<pre><code>{
-  "method": "$context.httpMethod",
-  "url": "$context.path",
-  "body" : $input.json('$'),
-  "pathParameters": {
+  &quot;method&quot;: &quot;$context.httpMethod&quot;,
+  &quot;url&quot;: &quot;$context.path&quot;,
+  &quot;body&quot; : $input.json(&#x27;$&#x27;),
+  &quot;pathParameters&quot;: {
     <span class="hljs-function"><span class="hljs-keyword">#</span><span class="hljs-title">foreach</span><span class="hljs-params">($<span class="hljs-variable">param</span> <span class="hljs-variable">in</span> $<span class="hljs-variable">input</span>.<span class="hljs-variable">params</span>()</span></span>.path.keySet())
-    "$param": "$util.escapeJavaScript($input.params().path.get($param))" <span class="hljs-function"><span class="hljs-keyword">#</span><span class="hljs-title">if</span><span class="hljs-params">($<span class="hljs-variable">foreach</span>.<span class="hljs-variable">hasNext</span>)</span></span>,#end
+    &quot;$param&quot;: &quot;$util.escapeJavaScript($input.params().path.get($param))&quot; <span class="hljs-function"><span class="hljs-keyword">#</span><span class="hljs-title">if</span><span class="hljs-params">($<span class="hljs-variable">foreach</span>.<span class="hljs-variable">hasNext</span>)</span></span>,#end
 
     #end
   },
-  "queryParameters": {
+  &quot;queryParameters&quot;: {
     <span class="hljs-function"><span class="hljs-keyword">#</span><span class="hljs-title">foreach</span><span class="hljs-params">($<span class="hljs-variable">param</span> <span class="hljs-variable">in</span> $<span class="hljs-variable">input</span>.<span class="hljs-variable">params</span>()</span></span>.querystring.keySet())
-    "$param": "$util.escapeJavaScript($input.params().querystring.get($param))" <span class="hljs-function"><span class="hljs-keyword">#</span><span class="hljs-title">if</span><span class="hljs-params">($<span class="hljs-variable">foreach</span>.<span class="hljs-variable">hasNext</span>)</span></span>,#end
+    &quot;$param&quot;: &quot;$util.escapeJavaScript($input.params().querystring.get($param))&quot; <span class="hljs-function"><span class="hljs-keyword">#</span><span class="hljs-title">if</span><span class="hljs-params">($<span class="hljs-variable">foreach</span>.<span class="hljs-variable">hasNext</span>)</span></span>,#end
 
     #end
   },
-  "headers": {
+  &quot;headers&quot;: {
     <span class="hljs-function"><span class="hljs-keyword">#</span><span class="hljs-title">foreach</span><span class="hljs-params">($<span class="hljs-variable">param</span> <span class="hljs-variable">in</span> $<span class="hljs-variable">input</span>.<span class="hljs-variable">params</span>()</span></span>.header.keySet())
-    "$param": "$util.escapeJavaScript($input.params().header.get($param))" <span class="hljs-function"><span class="hljs-keyword">#</span><span class="hljs-title">if</span><span class="hljs-params">($<span class="hljs-variable">foreach</span>.<span class="hljs-variable">hasNext</span>)</span></span>,#end
+    &quot;$param&quot;: &quot;$util.escapeJavaScript($input.params().header.get($param))&quot; <span class="hljs-function"><span class="hljs-keyword">#</span><span class="hljs-title">if</span><span class="hljs-params">($<span class="hljs-variable">foreach</span>.<span class="hljs-variable">hasNext</span>)</span></span>,#end
 
     #end
   }
@@ -157,22 +157,22 @@ Token.key(<span class="hljs-string">'SetHereA32Bit/CharacterSecretKey'</span>);
 				<a href="#success-response" id="success-response" style="color: inherit; text-decoration: none;">
 					<h3>Success Response</h3>
 				</a>
-				<pre><code><span class="hljs-function"><span class="hljs-keyword">#</span><span class="hljs-title">set</span><span class="hljs-params">($<span class="hljs-variable">body</span> = $<span class="hljs-variable">input</span>.<span class="hljs-variable">path</span>('$.<span class="hljs-variable">body</span>')</span></span>)
+				<pre><code><span class="hljs-function"><span class="hljs-keyword">#</span><span class="hljs-title">set</span><span class="hljs-params">($<span class="hljs-variable">body</span> = $<span class="hljs-variable">input</span>.<span class="hljs-variable">path</span>(&#x27;$.<span class="hljs-variable">body</span>&#x27;)</span></span>)
 {
 <span class="hljs-function"><span class="hljs-keyword">#</span><span class="hljs-title">foreach</span><span class="hljs-params">($<span class="hljs-variable">key</span> <span class="hljs-variable">in</span> $<span class="hljs-variable">body</span>.<span class="hljs-variable">keySet</span>()</span></span>)
-"$key" : "$util.escapeJavaScript($body.get($key))"
+&quot;$key&quot; : &quot;$util.escapeJavaScript($body.get($key))&quot;
 <span class="hljs-function"><span class="hljs-keyword">#</span><span class="hljs-title">if</span><span class="hljs-params">($<span class="hljs-variable">foreach</span>.<span class="hljs-variable">hasNext</span>)</span></span>,#end
 #end
 }</code></pre>
 				<a href="#error-response" id="error-response" style="color: inherit; text-decoration: none;">
 					<h3>Error Response</h3>
 				</a>
-				<pre><code><span class="hljs-selector-id">#set</span> (<span class="hljs-variable">$errorMessageObj</span> = <span class="hljs-variable">$util</span>.parseJson(<span class="hljs-variable">$input</span>.path(<span class="hljs-string">'$.errorMessage'</span>)))
+				<pre><code><span class="hljs-selector-id">#set</span> (<span class="hljs-variable">$errorMessageObj</span> = <span class="hljs-variable">$util</span>.parseJson(<span class="hljs-variable">$input</span>.path(<span class="hljs-string">&#x27;$.errorMessage&#x27;</span>)))
 {
-    <span class="hljs-string">"code"</span> : <span class="hljs-variable">$errorMessageObj</span><span class="hljs-selector-class">.code</span>,
-    <span class="hljs-string">"status"</span> : <span class="hljs-string">"$errorMessageObj.status"</span>,
-    <span class="hljs-string">"type"</span>: <span class="hljs-string">"$errorMessageObj.type"</span>,
-    <span class="hljs-string">"message"</span> : <span class="hljs-string">"$errorMessageObj.body.message"</span>
+    <span class="hljs-string">&quot;code&quot;</span> : <span class="hljs-variable">$errorMessageObj</span><span class="hljs-selector-class">.code</span>,
+    <span class="hljs-string">&quot;status&quot;</span> : <span class="hljs-string">&quot;$errorMessageObj.status&quot;</span>,
+    <span class="hljs-string">&quot;type&quot;</span>: <span class="hljs-string">&quot;$errorMessageObj.type&quot;</span>,
+    <span class="hljs-string">&quot;message&quot;</span> : <span class="hljs-string">&quot;$errorMessageObj.body.message&quot;</span>
 }</code></pre>
 				<a href="#license" id="license" style="color: inherit; text-decoration: none;">
 					<h1>License</h1>
