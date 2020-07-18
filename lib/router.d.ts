@@ -1,18 +1,23 @@
 import Response from './response';
 import Request from './request';
 interface APIGatewayEvent {
+    event?: APIGatewayEvent;
     resource: string;
-    path: string;
-    httpMethod: string;
+    path?: string;
+    httpMethod?: string;
     headers: Record<string, any>;
-    multiValueHeaders: Record<string, any[]>;
+    multiValueHeaders?: Record<string, any[]>;
     queryStringParameters: Record<string, any>;
-    multiValueQueryStringParameters: Record<string, any[]>;
+    multiValueQueryStringParameters?: Record<string, any[]>;
     pathParameters: Record<string, any>;
     stageVariables: Record<string, any>;
     requestContext: Record<string, any>;
     body: Record<string, any>;
     isBase64Encoded: boolean;
+    http?: {
+        method: string;
+        path: string;
+    };
 }
 declare class Router {
     private _event;

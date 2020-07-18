@@ -10,18 +10,23 @@ import Secrets from './secrets';
 import Token from './token';
 
 interface APIGatewayEvent {
+	event? : APIGatewayEvent;
 	resource: string;
-	path: string;
-	httpMethod: string;
+	path?: string;
+	httpMethod?: string;
 	headers: Record<string, any>;
-	multiValueHeaders: Record<string, any[]>;
+	multiValueHeaders?: Record<string, any[]>;
 	queryStringParameters: Record<string, any>;
-	multiValueQueryStringParameters: Record<string, any[]>;
-	pathParameters: Record<string, any>;
-	stageVariables: Record<string, any>;
-	requestContext: Record<string, any>;
-	body: Record<string, any>;
+	multiValueQueryStringParameters?: Record<string, any[]>;
+    pathParameters: Record<string, any>;
+    stageVariables: Record<string, any>;
+    requestContext: Record<string, any>;
+    body: Record<string, any>;
 	isBase64Encoded: boolean;
+	http?: {
+        method: string;
+        path: string;
+    };
 }
 
 class Router {
@@ -114,11 +119,32 @@ class Router {
 		context.callbackWaitsForEmptyEventLoop = false;
 
 		this._event = event;
-		this._context = event.requestContext;
-		this._callback = callback;
-		this._stage = event.stageVariables || {};
 
-		this._request = new Request (event.httpMethod, this._context.domainName, this._context.path, event.headers || {}, event.body || {}, event.queryStringParameters || {}, event.pathParameters || {});
+		if (typeof this._event.event === 'object') {
+			this._event = this._event.event;
+		}
+
+		this._context = this._event.requestContext;
+		this._callback = callback;
+		this._stage = this._event.stageVariables || {};
+
+		let method = '';
+
+		if (typeof this._event.httpMethod === 'string') {
+			method = this._event.httpMethod;
+		} else if (typeof this._event.http === 'object') {
+			method = this._event.http.method;
+		}
+
+		let path = '';
+
+		if (typeof this._context.path === 'string') {
+			path = this._context.path;
+		} else if (typeof this._event.http === 'object') {
+			path = this._event.http.path;
+		}
+
+		this._request = new Request (method, this._context.domainName, path, this._event.headers || {}, this._event.body || {}, this._event.queryStringParameters || {}, this._event.pathParameters || {});
 		this._response = new Response (context, callback);
 	}
 
