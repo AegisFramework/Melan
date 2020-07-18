@@ -188,8 +188,11 @@ class Router {
 		}
 
 		try {
-			[secret] = await Secrets.get(secretKey);
-			Token.key(secret);
+			[secret] = await Secrets.decrypt (secretKey);
+
+			if (typeof secret === 'string') {
+				Token.key(secret);
+			}
 		} catch (error) {
 			this.response.error({
 				code: 500,

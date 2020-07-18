@@ -2,17 +2,30 @@ import KMS from 'aws-sdk/clients/kms';
 interface SecretsInstance {
     env: string;
     kms?: KMS;
-    config?: {
-        [key: string]: string;
-    };
+    secrets: Record<string, {
+        [key: string]: {
+            ciphertext: string;
+            arn: string;
+        };
+    } | string | undefined>;
 }
 declare class Secrets {
     private static _instance;
-    private static _configPath;
+    private static _file;
     static instance(): SecretsInstance;
-    static config(path: string): void;
+    static file(path: string): void;
     static environment(): string;
-    static get(...keys: string[]): Promise<string[]>;
-    static raw(): Record<string, string | undefined>;
+    static decrypt(...keys: string[]): Promise<Array<string | {
+        [key: string]: {
+            ciphertext: string;
+            arn: string;
+        };
+    }>>;
+    static raw(...keys: string[]): Promise<Array<string | {
+        [key: string]: {
+            ciphertext: string;
+            arn: string;
+        };
+    }>>;
 }
 export = Secrets;

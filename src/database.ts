@@ -28,10 +28,15 @@ class Database {
 				DataTypes: null,
 				Sequelize: null
 			};
-			const [database, user, password, host] = await Secrets.get('DB_NAME', 'DB_USER', 'DB_PASSWORD', 'DB_HOST');
+			const [database, user, password, host] = await Secrets.decrypt ('DB_NAME', 'DB_USER', 'DB_PASSWORD', 'DB_HOST');
+
+			if (typeof database !== 'string' || typeof user !== 'string' || typeof password !== 'string' || typeof host !== 'string') {
+				throw new Error('Invalid database credentials.');
+			}
+
 			let sequelize;
 
-			if (process.env.ENVIRONMENT === 'production') {
+			if (process.env.ENVIRONMENT === 'production' || process.env.ENVIRONMENT === 'staging') {
 				const root = fs.readFileSync(`${__dirname}/../assets/aws-rds.pem`);
 
 				sequelize = new Sequelize(database, user, password, {
