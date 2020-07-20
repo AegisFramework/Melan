@@ -18,6 +18,7 @@ interface APIGatewayEvent {
         method: string;
         path: string;
     };
+    source?: string;
 }
 declare class Router {
     private _event;

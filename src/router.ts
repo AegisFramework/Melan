@@ -26,7 +26,8 @@ interface APIGatewayEvent {
 	http?: {
         method: string;
         path: string;
-    };
+	};
+	source?: string;
 }
 
 class Router {
@@ -138,7 +139,7 @@ class Router {
 
 		let path = '';
 
-		if (typeof this._context.path === 'string') {
+		if (typeof this._context === 'object' && typeof this._context.path === 'string') {
 			path = this._context.path;
 		} else if (typeof this._event.http === 'object') {
 			path = this._event.http.path;
@@ -180,11 +181,11 @@ class Router {
 		const authorization = this.request.header('Authorization');
 
 		if (!authorization) {
-			this.response.error({
+			throw {
 				code: 401,
 				type: 'MISSING_AUTHORIZATION',
 				message: 'Missing authorization header',
-			});
+			};
 		}
 
 		try {
@@ -194,10 +195,10 @@ class Router {
 				Token.key(secret);
 			}
 		} catch (error) {
-			this.response.error({
+			throw {
 				code: 500,
 				message: error.message,
-			});
+			};
 		}
 
 		try {
@@ -205,20 +206,20 @@ class Router {
 			token = data.token;
 			payload = data.payload;
 		} catch (error) {
-			this.response.error({
+			throw {
 				code: 403,
 				type: 'INVALID_AUTHORIZATION',
 				message: error.message,
-			});
+			};
 		}
 
 		if (typeof sessionKey === 'string' && sessionKey !== '') {
 			if (payload.sessionKey !== sessionKey) {
-				this.response.error({
+				throw {
 					code: 403,
 					type: 'TOKEN_INVALIDATED',
 					message: 'This access token has been invalidated, please log in again.',
-				});
+				};
 			}
 		}
 
@@ -230,7 +231,7 @@ class Router {
 			const { origin } = this._event.headers;
 			if (typeof origin === 'string') {
 				if (this._origins.indexOf (origin) === -1 && this._origins.indexOf ('*') === -1) {
-					this.response.error({
+					return this.response.error({
 						code: 400,
 						message: `The origin "${origin}" is not allowed to perform actions over this API.`,
 					});
@@ -243,18 +244,22 @@ class Router {
 						this.response.allow (origin);
 					}
 					this.response.body (data);
-					this.response.send ();
+					return this.response.send ();
 				}
 			} else {
 				const data = await callback.call(this.response);
 				this.response.body (data);
-				this.response.send ();
+				return this.response.send ();
 			}
 		} catch (error) {
-			this.response.error({
-				code: 500,
-				message: error.message,
-			});
+			if (error.message && error.code) {
+				return this.response.error(error);
+			} else {
+				return this.response.error({
+					code: 500,
+					message: error.message,
+				});
+			}
 		}
 	}
 }

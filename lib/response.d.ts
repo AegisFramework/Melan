@@ -17,8 +17,8 @@ declare class Response {
     body(data: Record<string, string | number | null | object> | Array<any>): void;
     headers(headers?: Record<string, string | number>): Record<string, string | number>;
     header(key: string, value: string): void;
-    send(): void;
-    error(error: ErrorInterface): void;
+    send(): any;
+    error(error: ErrorInterface): any;
     allow(origin: string): void;
     toJSON(): Record<string, string | number | null | object> | Array<any>;
 }

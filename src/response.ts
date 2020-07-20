@@ -68,31 +68,29 @@ class Response {
 		this._headers[key] = value;
 	}
 
-	public send (): void {
+	public send (): any {
 		const data = this.toJSON ();
 		if (this._code >= 300) {
-			this._callback.apply(this._context, [null,
-				{
-					statusCode: this._code,
-					headers: this._headers,
-					body: JSON.stringify({
-						code: this._code,
-						status: this._status,
-						type: this._type || 'SERVER_ERROR',
-						...data,
-					}),
-				}
-			]);
+			return {
+				statusCode: this._code,
+				headers: this._headers,
+				body: JSON.stringify({
+					code: this._code,
+					status: this._status,
+					type: this._type || 'SERVER_ERROR',
+					...data,
+				}),
+			};
 		} else {
-			this._callback.apply(this._context, [null, {
+			return {
 				statusCode: this._code,
 				headers: this._headers,
 				body: JSON.stringify(data),
-			}]);
+			};
 		}
 	}
 
-	public error (error: ErrorInterface): void {
+	public error (error: ErrorInterface): any {
 		this.code (error.code);
 		this.status (Status[error.code]);
 		this._type = error.type || '';
@@ -100,7 +98,7 @@ class Response {
 			message: error.message || '',
 			type: this._type
 		});
-		this.send ();
+		return this.send ();
 	}
 
 	public allow (origin: string): void {

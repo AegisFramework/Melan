@@ -107,7 +107,7 @@ class AWS extends FileStorageAdapter {
 					Body: decodedFile,
 					Key: `${this._root}${path}${name}.${fileExtension}`,
 					ContentEncoding: 'base64',
-        			ContentType: mimeType,
+					ContentType: mimeType,
 				},
 				(error: Error, data: any) => {
 					if (error) {
