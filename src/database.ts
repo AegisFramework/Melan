@@ -20,6 +20,16 @@ class Database {
 		this._engine = engine;
 	}
 
+	public static async preload (models: Record<string, string> = {}): Promise<DatabaseInterface> {
+		const instance = await this.instance ();
+
+		for (const key in models) {
+			instance.models[key] = instance.sequelize.import (models[key]);
+		}
+
+		return instance;
+	}
+
 	public static async instance (): Promise<DatabaseInterface> {
 		if (typeof this._instance === 'undefined') {
 			this._instance = {
@@ -68,16 +78,21 @@ class Database {
 
 	public static async models (models: Record<string, string>): Promise<Record<string, Model>> {
 		const instance = await this.instance();
-		for (const key in models) {
-			instance.models[key] = instance.sequelize.import (models[key]);
-
+		if (typeof models === 'object' && models !== null) {
+			for (const key in models) {
+				if (!(key in instance.models)) {
+					instance.models[key] = instance.sequelize.import (models[key]);
+				}
+			}
 		}
 		return this._instance.models;
 	}
 
 	public static async model (name: string, path: string): Promise<Model> {
 		const instance = await this.instance();
-		instance.models[name] = instance.sequelize.import (path);
+		if (!(name in instance.models)) {
+			instance.models[name] = instance.sequelize.import (path);
+		}
 		return this._instance.models[name];
 	}
 }
