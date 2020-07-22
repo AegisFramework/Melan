@@ -8,6 +8,10 @@ interface SecretsInstance {
             arn: string;
         };
     } | string | undefined>;
+    plain: Record<string, {
+        cipher: string;
+        text: string;
+    }>;
 }
 declare class Secrets {
     private static _instance;

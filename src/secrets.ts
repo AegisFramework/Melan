@@ -5,6 +5,7 @@ interface SecretsInstance {
 	env: string;
 	kms?: KMS;
 	secrets: Record<string, { [key: string]: { ciphertext: string; arn: string; } } | string | undefined>;
+	plain: Record<string, { cipher: string; text: string; }>;
 }
 
 const ENVIRONMENT = {
@@ -19,7 +20,7 @@ class Secrets {
 
 	public static instance (): SecretsInstance {
 		if (typeof this._instance === 'undefined') {
-			this._instance = { env: ENVIRONMENT.DEVELOPMENT, secrets: {} };
+			this._instance = { env: ENVIRONMENT.DEVELOPMENT, secrets: {}, plain: {} };
 
 			if (typeof this._file === 'string' && this._file !== '') {
 				const contents = fs.readFileSync (this._file, {
@@ -58,7 +59,7 @@ class Secrets {
 		const data = [];
 		const env = this.environment();
 		if (env === ENVIRONMENT.PRODUCTION || env === ENVIRONMENT.STAGING) {
-			const { kms, secrets } = this.instance();
+			const { kms, secrets, plain } = this.instance();
 
 			if (typeof kms !== 'object') {
 				throw new Error ('The AWS KMS tool has not been initialized.');
@@ -69,16 +70,44 @@ class Secrets {
 				const raw = secrets[key];
 
 				if (typeof raw === 'string') {
+					if (key in plain) {
+						const { cipher, text } = plain[key];
+						if (cipher === raw) {
+							data.push(text);
+							continue;
+						}
+					} else {
+						plain[key] = {
+							cipher: '',
+							text: '',
+						};
+					}
+
 					request.CiphertextBlob = Buffer.from (raw, 'base64');
 					if (process.env.AWS_LAMBDA_FUNCTION_NAME) {
 						request.EncryptionContext = { LambdaFunctionName: process.env.AWS_LAMBDA_FUNCTION_NAME };
 					}
+					plain[key].cipher = raw;
 				} else if (typeof raw === 'object') {
 					const { ciphertext, arn } = raw;
 
 					if (typeof ciphertext === 'string' && typeof arn === 'string') {
+						if (key in plain) {
+							const { cipher, text } = plain[key];
+							if (cipher === ciphertext) {
+								data.push(text);
+								continue;
+							}
+						} else {
+							plain[key] = {
+								cipher: '',
+								text: '',
+							};
+						}
+
 						request.CiphertextBlob = Buffer.from (ciphertext, 'base64');
 						request.EncryptionContext = { PARAMETER_ARN: arn };
+						plain[key].cipher = ciphertext;
 					}
 				} else {
 					throw new Error (`The environment variable "${key}" is not defined.`);
@@ -86,13 +115,15 @@ class Secrets {
 
 				const decrypted = await kms.decrypt (request).promise();
 
-				const plain = decrypted.Plaintext;
+				const plainText = decrypted.Plaintext;
 
-				if (typeof plain === 'undefined') {
+				if (typeof plainText === 'undefined') {
 					throw new Error(`The environment key "${key}" yielded an undefined value.`);
 				}
 
-				data.push(plain.toString ('ascii'));
+				plain[key].text = plainText.toString ('ascii');
+
+				data.push(plain[key].text);
 			}
 		} else {
 			const { secrets } = this.instance ();
