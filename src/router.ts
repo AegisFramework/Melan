@@ -30,6 +30,22 @@ interface APIGatewayEvent {
 	source?: string;
 }
 
+interface PaginatedResponse {
+	previous: string;
+	current: string;
+	next: string;
+	count: number;
+	results: any;
+}
+
+interface PaginationOptions {
+	results: any;
+	page: number;
+	size: number;
+	count: number;
+	params: Record<string, string | number>;
+}
+
 class Router {
 
 	private _event: APIGatewayEvent;
@@ -40,6 +56,25 @@ class Router {
 	private _request: Request;
 	private _stage: any;
 	private _origins: string[] = [];
+
+	public static serialize (params: Record<string, string | number>): string {
+		return Object.keys (params)
+			.map (key => `${encodeURIComponent(key)}=${encodeURIComponent(params[key])}`)
+			.join ('&');
+	}
+
+	public paginate (options: PaginationOptions): PaginatedResponse {
+		const { results, size, count, params, page } = options;
+		const url = `https://${this._request.domain}${this._request.resource}`;
+
+		return {
+			previous: page > 1 ? `${url}?${Router.serialize({ page: page - 1, ...params })}` : '',
+			current: `${url}?${Router.serialize({ page, ...params })}`,
+			next: page * size < count ? `${url}?${Router.serialize({ page: page + 1, ...params })}` : '',
+			count,
+			results,
+		};
+	}
 
 	public static mime (extension: string): string {
 		// Text
@@ -116,9 +151,7 @@ class Router {
 	}
 
 	constructor (event: APIGatewayEvent, context: Record<string, any>, callback: Function) {
-		// Speed up Lambda value return
 		context.callbackWaitsForEmptyEventLoop = false;
-
 		this._event = event;
 
 		if (typeof this._event.event === 'object') {
@@ -253,12 +286,14 @@ class Router {
 			}
 		} catch (error) {
 			if (error.message && error.code) {
-				return this.response.error(error);
+				this.response.body (this.response.error(error));
+				return this.response.send ();
 			} else {
-				return this.response.error({
+				this.response.body (this.response.error({
 					code: 500,
 					message: error.message,
-				});
+				}));
+				return this.response.send ();
 			}
 		}
 	}

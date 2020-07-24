@@ -70,24 +70,11 @@ class Response {
 
 	public send (): any {
 		const data = this.toJSON ();
-		if (this._code >= 300) {
-			return {
-				statusCode: this._code,
-				headers: this._headers,
-				body: JSON.stringify({
-					code: this._code,
-					status: this._status,
-					type: this._type || 'SERVER_ERROR',
-					...data,
-				}),
-			};
-		} else {
-			return {
-				statusCode: this._code,
-				headers: this._headers,
-				body: JSON.stringify(data),
-			};
-		}
+		return {
+			statusCode: this._code,
+			headers: this._headers,
+			body: JSON.stringify(data),
+		};
 	}
 
 	public error (error: ErrorInterface): any {
@@ -98,7 +85,15 @@ class Response {
 			message: error.message || '',
 			type: this._type
 		});
-		return this.send ();
+
+		const data = this.toJSON ();
+
+		return {
+			code: this._code,
+			status: this._status,
+			type: this._type || 'SERVER_ERROR',
+			...data,
+		};
 	}
 
 	public allow (origin: string): void {

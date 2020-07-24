@@ -12,7 +12,7 @@ declare class Database {
     static setup(engine: DatabaseEngine): void;
     static preload(models?: Record<string, string>): Promise<DatabaseInterface>;
     static instance(): Promise<DatabaseInterface>;
-    static models(models: Record<string, string>): Promise<Record<string, Model>>;
+    static models(models?: Record<string, string>): Promise<Record<string, Model>>;
     static model(name: string, path: string): Promise<Model>;
 }
 export = Database;

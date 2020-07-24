@@ -20,6 +20,20 @@ interface APIGatewayEvent {
     };
     source?: string;
 }
+interface PaginatedResponse {
+    previous: string;
+    current: string;
+    next: string;
+    count: number;
+    results: any;
+}
+interface PaginationOptions {
+    results: any;
+    page: number;
+    size: number;
+    count: number;
+    params: Record<string, string | number>;
+}
 declare class Router {
     private _event;
     private _context;
@@ -28,6 +42,8 @@ declare class Router {
     private _request;
     private _stage;
     private _origins;
+    static serialize(params: Record<string, string | number>): string;
+    paginate(options: PaginationOptions): PaginatedResponse;
     static mime(extension: string): string;
     constructor(event: APIGatewayEvent, context: Record<string, any>, callback: Function);
     get request(): Request;

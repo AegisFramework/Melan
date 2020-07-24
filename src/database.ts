@@ -76,7 +76,7 @@ class Database {
 		}
 	}
 
-	public static async models (models: Record<string, string>): Promise<Record<string, Model>> {
+	public static async models (models?: Record<string, string>): Promise<Record<string, Model>> {
 		const instance = await this.instance();
 		if (typeof models === 'object' && models !== null) {
 			for (const key in models) {
