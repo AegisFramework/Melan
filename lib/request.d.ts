@@ -15,5 +15,8 @@ declare class Request {
     get query(): Record<string, string | number>;
     headers(): Record<string, string>;
     header(key: string): string;
+    mobile(platform?: string): boolean;
+    desktop(platform?: string): boolean;
+    secure(): boolean;
 }
 export = Request;

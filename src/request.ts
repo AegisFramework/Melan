@@ -86,6 +86,77 @@ class Request {
 	public header (key: string): string {
 		return this._headers[key];
 	}
+
+	public mobile (platform = 'Any'): boolean {
+		const userAgent = this.header ('User-Agent');
+
+		let match = false;
+		switch (platform) {
+			case 'Android':
+				match = /Android/i.test (userAgent);
+				break;
+
+			case 'iOS':
+				match = /iPhone|iPad|iPod/i.test (userAgent);
+				break;
+
+			case 'Windows':
+				match = /Windows Phone|IEMobile|WPDesktop/i.test (userAgent);
+				break;
+
+			case 'BlackBerry':
+				match = /BlackBerry|BB10/i.test (userAgent);
+				break;
+
+			case 'Any':
+			default:
+				match = /Android|iPhone|iPad|iPod|Windows Phone|IEMobile|WPDesktop|BlackBerry|BB10/i.test (userAgent);
+				break;
+		}
+
+		return match;
+	}
+
+	public desktop (platform = 'Any'): boolean {
+		const userAgent = this.header ('User-Agent');
+
+		let match = false;
+		switch (platform) {
+			case 'Windows':
+				match = userAgent.includes ('Win');
+				break;
+
+			case 'macOS':
+				match = userAgent.includes ('Mac');
+				break;
+
+			case 'Linux':
+				match = userAgent.includes ('Linux');
+				break;
+
+			case 'FreeBSD':
+				match = userAgent.includes ('FreeBSD');
+				break;
+
+			case 'webOS':
+				match = userAgent.includes ('WebTV');
+				break;
+
+			case 'Any':
+			default:
+				match = userAgent.includes ('Win')
+						|| userAgent.includes ('Mac')
+						|| userAgent.includes ('Linux')
+						|| userAgent.includes ('FreeBSD')
+						|| userAgent.includes ('WebTV');
+				break;
+		}
+		return match;
+	}
+
+	public secure () {
+		return this.header ('X-Forwarded-Proto') === 'https';
+	}
 }
 
 export = Request;

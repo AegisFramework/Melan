@@ -24,7 +24,8 @@ class Database {
 		const instance = await this.instance ();
 
 		for (const key in models) {
-			instance.models[key] = instance.sequelize.import (models[key]);
+			const model = require(models[key])(instance.sequelize, DataTypes);
+			instance.models[key] = model;
 		}
 
 		return instance;
@@ -81,7 +82,8 @@ class Database {
 		if (typeof models === 'object' && models !== null) {
 			for (const key in models) {
 				if (!(key in instance.models)) {
-					instance.models[key] = instance.sequelize.import (models[key]);
+					const model = require(models[key])(instance.sequelize, DataTypes);
+					instance.models[key] = model;
 				}
 			}
 		}
@@ -91,7 +93,8 @@ class Database {
 	public static async model (name: string, path: string): Promise<Model> {
 		const instance = await this.instance();
 		if (!(name in instance.models)) {
-			instance.models[name] = instance.sequelize.import (path);
+			const model = require(path)(instance.sequelize, DataTypes);
+			instance.models[model.name] = model;
 		}
 		return this._instance.models[name];
 	}
