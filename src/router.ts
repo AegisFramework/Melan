@@ -225,7 +225,7 @@ class Router {
 		const bearerString = authorization.split(' ');
 
 		if (bearerString.length === 2) {
-			accessToken = authorization[1];
+			accessToken = bearerString[1];
 		} else if (bearerString.length === 1) {
 			accessToken = authorization;
 		} else {
