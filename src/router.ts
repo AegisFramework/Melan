@@ -210,6 +210,7 @@ class Router {
 		let secret;
 		let token = '';
 		let payload: Record<string, any> = {};
+		let accessToken = '';
 
 		const authorization = this.request.header('Authorization');
 
@@ -218,6 +219,20 @@ class Router {
 				code: 401,
 				type: 'MISSING_AUTHORIZATION',
 				message: 'Missing authorization header',
+			};
+		}
+
+		const bearerString = authorization.split(' ');
+
+		if (bearerString.length === 2) {
+			accessToken = authorization[1];
+		} else if (bearerString.length === 1) {
+			accessToken = authorization;
+		} else {
+			throw {
+				code: 403,
+				type: 'INVALID_AUTHORIZATION',
+				message: 'This access token is not properly formatted.',
 			};
 		}
 
@@ -235,7 +250,7 @@ class Router {
 		}
 
 		try {
-			const data = Token.read(authorization, ttl);
+			const data = Token.read(accessToken, ttl);
 			token = data.token;
 			payload = data.payload;
 		} catch (error) {
