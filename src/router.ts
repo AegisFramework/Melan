@@ -300,6 +300,15 @@ class Router {
 				return this.response.send ();
 			}
 		} catch (error) {
+			const { origin } = this._event.headers;
+			if (typeof origin === 'string') {
+				if (this._origins.indexOf ('*') > -1) {
+					this.response.allow ('*');
+				} else {
+					this.response.allow (origin);
+				}
+			}
+
 			if (error.message && error.code) {
 				this.response.body (this.response.error(error));
 				return this.response.send ();
