@@ -47,7 +47,7 @@ class Database {
 
 			let sequelize;
 
-			if (process.env.ENVIRONMENT === 'production' || process.env.ENVIRONMENT === 'staging') {
+			if (process.env.ENVIRONMENT === 'production' || process.env.ENVIRONMENT === 'staging' || process.env.ENVIRONMENT === 'development') {
 				const root = fs.readFileSync(`${__dirname}/../assets/aws-rds.pem`);
 
 				sequelize = new Sequelize(database, user, password, {

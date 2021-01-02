@@ -40,6 +40,10 @@ class Secrets {
 				const kmsInstance = new KMS ();
 				this._instance.env = ENVIRONMENT.STAGING;
 				this._instance.kms = kmsInstance;
+			} else if (process.env.ENVIRONMENT === ENVIRONMENT.DEVELOPMENT) {
+				const kmsInstance = new KMS ();
+				this._instance.env = ENVIRONMENT.DEVELOPMENT;
+				this._instance.kms = kmsInstance;
 			}
 
 			this._instance.secrets = { ...this._instance.secrets ,...process.env };
@@ -58,7 +62,7 @@ class Secrets {
 	static async decrypt (...keys: string[]): Promise<Array<string|{ [key: string]: { ciphertext: string; arn: string; } } >> {
 		const data = [];
 		const env = this.environment();
-		if (env === ENVIRONMENT.PRODUCTION || env === ENVIRONMENT.STAGING) {
+		if (env === ENVIRONMENT.PRODUCTION || env === ENVIRONMENT.STAGING || env === ENVIRONMENT.DEVELOPMENT) {
 			const { kms, secrets, plain } = this.instance();
 
 			if (typeof kms !== 'object') {
