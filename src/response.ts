@@ -50,9 +50,9 @@ class Response {
 	}
 
 	public body (data: Record<string, string | number | null | object> | Array<any>): void {
-		if (data instanceof Array ) {
+		if (data instanceof Array || typeof data === 'string' || typeof data === 'number') {
 			this._body = data;
-		} else {
+		} else if (typeof data === 'object') {
 			this._body = {...data, ...this._body};
 		}
 	}
@@ -73,7 +73,7 @@ class Response {
 		return {
 			statusCode: this._code,
 			headers: this._headers,
-			body: JSON.stringify(data),
+			body: typeof data === 'object' ? JSON.stringify(data) : data,
 		};
 	}
 

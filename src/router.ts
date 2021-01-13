@@ -158,6 +158,10 @@ class Router {
 			this._event = this._event.event;
 		}
 
+		if (typeof this._event.headers !== 'object' || this._event.headers === null) {
+			this._event.headers = {};
+		}
+
 		this._context = this._event.requestContext;
 		this._callback = callback;
 		this._stage = this._event.stageVariables || {};

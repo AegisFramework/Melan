@@ -90,7 +90,7 @@
 <span style="color: #008000">// Define a config.json for non-production environment</span>
 <span style="color: #001080">Secrets</span><span style="color: #000000">.</span><span style="color: #795E26">config</span><span style="color: #000000">(</span><span style="color: #001080">__basename</span><span style="color: #000000"> + </span><span style="color: #A31515">&#039;/config.json&#039;</span><span style="color: #000000">);</span>
 
-<span style="color: #0000FF">const</span><span style="color: #000000"> [</span><span style="color: #0070C1">user</span><span style="color: #000000">, </span><span style="color: #0070C1">password</span><span style="color: #000000">] = </span><span style="color: #001080">Secrets</span><span style="color: #000000">.</span><span style="color: #795E26">get</span><span style="color: #000000">(</span><span style="color: #A31515">&#039;DB_USER&#039;</span><span style="color: #000000">, </span><span style="color: #A31515">&#039;DB_PASSWORD&#039;</span><span style="color: #000000">);</span>
+<span style="color: #0000FF">const</span><span style="color: #000000"> [</span><span style="color: #0070C1">user</span><span style="color: #000000">, </span><span style="color: #0070C1">password</span><span style="color: #000000">] = </span><span style="color: #AF00DB">await</span><span style="color: #000000"> </span><span style="color: #001080">Secrets</span><span style="color: #000000">.</span><span style="color: #795E26">decrypt</span><span style="color: #000000">(</span><span style="color: #A31515">&#039;DB_USER&#039;</span><span style="color: #000000">, </span><span style="color: #A31515">&#039;DB_PASSWORD&#039;</span><span style="color: #000000">);</span>
 </code></pre>
 				<a href="#token" id="token" style="color: inherit; text-decoration: none;">
 					<h2>Token</h2>
@@ -108,73 +108,28 @@
 <span style="color: #000000">    </span><span style="color: #001080">scopes</span><span style="color: #000000">: [</span><span style="color: #A31515">&#039;read&#039;</span><span style="color: #000000">, </span><span style="color: #A31515">&#039;write&#039;</span><span style="color: #000000">, </span><span style="color: #A31515">&#039;delete&#039;</span><span style="color: #000000">]</span>
 <span style="color: #000000">});</span>
 
-
 <span style="color: #008000">// The read function accepts a token and a ttl value in seconds. If token provided</span>
 <span style="color: #008000">// is not older than the ttl, it will be updated and returned by the function next</span>
 <span style="color: #008000">// to the payload it contained. If the token has already expired, this will throw</span>
 <span style="color: #008000">// an exception.</span>
 <span style="color: #0000FF">let</span><span style="color: #000000"> { </span><span style="color: #001080">token</span><span style="color: #000000">, </span><span style="color: #001080">payload</span><span style="color: #000000"> } = </span><span style="color: #001080">Token</span><span style="color: #000000">.</span><span style="color: #795E26">read</span><span style="color: #000000">(</span><span style="color: #001080">token</span><span style="color: #000000">, </span><span style="color: #098658">3600</span><span style="color: #000000">);</span>
 </code></pre>
-				<a href="#aws-mapping-templates" id="aws-mapping-templates" style="color: inherit; text-decoration: none;">
-					<h1>AWS Mapping Templates</h1>
+				<a href="#ready-for-api-gateway" id="ready-for-api-gateway" style="color: inherit; text-decoration: none;">
+					<h1>Ready for API Gateway</h1>
 				</a>
-				<p>The following mapping templates need to be setup in your API Gateway:</p>
-				<a href="#request" id="request" style="color: inherit; text-decoration: none;">
-					<h2>Request</h2>
-				</a>
-				<pre><code><span style="color: #000000">{</span>
-<span style="color: #000000">  </span><span style="color: #A31515">&quot;method&quot;</span><span style="color: #000000">: </span><span style="color: #A31515">&quot;$context.httpMethod&quot;</span><span style="color: #000000">,</span>
-<span style="color: #000000">  </span><span style="color: #A31515">&quot;url&quot;</span><span style="color: #000000">: </span><span style="color: #A31515">&quot;$context.path&quot;</span><span style="color: #000000">,</span>
-<span style="color: #000000">  </span><span style="color: #A31515">&quot;body&quot;</span><span style="color: #000000"> : </span><span style="color: #001080">$input</span><span style="color: #000000">.</span><span style="color: #795E26">json</span><span style="color: #000000">(</span><span style="color: #A31515">&#039;$&#039;</span><span style="color: #000000">),</span>
-<span style="color: #000000">  </span><span style="color: #A31515">&quot;pathParameters&quot;</span><span style="color: #000000">: {</span>
-<span style="color: #000000">    #</span><span style="color: #795E26">foreach</span><span style="color: #000000">(</span><span style="color: #001080">$param</span><span style="color: #000000"> </span><span style="color: #001080">in</span><span style="color: #000000"> $input.params().path.</span><span style="color: #795E26">keySet</span><span style="color: #000000">())</span>
-<span style="color: #000000">    &quot;$param&quot;: &quot;$util.</span><span style="color: #795E26">escapeJavaScript</span><span style="color: #000000">($input.params().path.</span><span style="color: #795E26">get</span><span style="color: #000000">(</span><span style="color: #001080">$param</span><span style="color: #000000">))&quot; #</span><span style="color: #795E26">if</span><span style="color: #000000">($foreach.hasNext),#</span><span style="color: #001080">end</span>
+				<pre><code class="language-javascript"><span style="color: #267F99">exports</span><span style="color: #000000">.</span><span style="color: #795E26">handler</span><span style="color: #000000"> = </span><span style="color: #0000FF">async</span><span style="color: #000000"> (</span><span style="color: #001080">event</span><span style="color: #000000">, </span><span style="color: #001080">context</span><span style="color: #000000">, </span><span style="color: #001080">callback</span><span style="color: #000000">) </span><span style="color: #0000FF">=&gt;</span><span style="color: #000000"> {</span>
+<span style="color: #000000">    </span><span style="color: #0000FF">const</span><span style="color: #000000"> </span><span style="color: #0070C1">router</span><span style="color: #000000"> = </span><span style="color: #0000FF">new</span><span style="color: #000000"> </span><span style="color: #267F99">Router</span><span style="color: #000000">(</span><span style="color: #001080">event</span><span style="color: #000000">, </span><span style="color: #001080">context</span><span style="color: #000000">, </span><span style="color: #001080">callback</span><span style="color: #000000">);</span>
+<span style="color: #000000">      </span><span style="color: #0000FF">const</span><span style="color: #000000"> { </span><span style="color: #0070C1">request</span><span style="color: #000000">, </span><span style="color: #0070C1">response</span><span style="color: #000000"> } = </span><span style="color: #001080">router</span><span style="color: #000000">;</span>
 
-<span style="color: #000000">    #</span><span style="color: #001080">end</span>
-<span style="color: #000000">  },</span>
-<span style="color: #000000">  </span><span style="color: #A31515">&quot;queryParameters&quot;</span><span style="color: #000000">: {</span>
-<span style="color: #000000">    #</span><span style="color: #795E26">foreach</span><span style="color: #000000">(</span><span style="color: #001080">$param</span><span style="color: #000000"> </span><span style="color: #001080">in</span><span style="color: #000000"> $input.params().querystring.</span><span style="color: #795E26">keySet</span><span style="color: #000000">())</span>
-<span style="color: #000000">    &quot;$param&quot;: &quot;$util.</span><span style="color: #795E26">escapeJavaScript</span><span style="color: #000000">($input.params().querystring.</span><span style="color: #795E26">get</span><span style="color: #000000">(</span><span style="color: #001080">$param</span><span style="color: #000000">))&quot; #</span><span style="color: #795E26">if</span><span style="color: #000000">($foreach.hasNext),#</span><span style="color: #001080">end</span>
+<span style="color: #000000">    </span><span style="color: #001080">router</span><span style="color: #000000">.</span><span style="color: #795E26">allow</span><span style="color: #000000">(</span><span style="color: #A31515">&#039;*&#039;</span><span style="color: #000000">);</span>
 
-<span style="color: #000000">    #</span><span style="color: #001080">end</span>
-<span style="color: #000000">  },</span>
-<span style="color: #000000">  </span><span style="color: #A31515">&quot;headers&quot;</span><span style="color: #000000">: {</span>
-<span style="color: #000000">    #</span><span style="color: #795E26">foreach</span><span style="color: #000000">(</span><span style="color: #001080">$param</span><span style="color: #000000"> </span><span style="color: #001080">in</span><span style="color: #000000"> $input.params().header.</span><span style="color: #795E26">keySet</span><span style="color: #000000">())</span>
-<span style="color: #000000">    &quot;$param&quot;: &quot;$util.</span><span style="color: #795E26">escapeJavaScript</span><span style="color: #000000">($input.params().header.</span><span style="color: #795E26">get</span><span style="color: #000000">(</span><span style="color: #001080">$param</span><span style="color: #000000">))&quot; #</span><span style="color: #795E26">if</span><span style="color: #000000">($foreach.hasNext),#</span><span style="color: #001080">end</span>
+<span style="color: #000000">    </span><span style="color: #AF00DB">return</span><span style="color: #000000"> </span><span style="color: #001080">router</span><span style="color: #000000">.</span><span style="color: #795E26">serve</span><span style="color: #000000">(</span><span style="color: #0000FF">async</span><span style="color: #000000"> </span><span style="color: #0000FF">function</span><span style="color: #000000"> () {</span>
+<span style="color: #000000">        </span><span style="color: #008000">// Make sure the request comes with a valid JWT token</span>
+<span style="color: #000000">        </span><span style="color: #0000FF">const</span><span style="color: #000000"> { </span><span style="color: #0070C1">token</span><span style="color: #000000">, </span><span style="color: #0070C1">payload</span><span style="color: #000000"> } = </span><span style="color: #AF00DB">await</span><span style="color: #000000"> </span><span style="color: #001080">router</span><span style="color: #000000">.</span><span style="color: #795E26">authorize</span><span style="color: #000000">(</span><span style="color: #098658">1296000</span><span style="color: #000000">);</span>
 
-<span style="color: #000000">    #</span><span style="color: #001080">end</span>
-<span style="color: #000000">  }</span>
-<span style="color: #000000">}</span>
-</code></pre>
-				<a href="#response" id="response" style="color: inherit; text-decoration: none;">
-					<h2>Response</h2>
-				</a>
-				<a href="#headers" id="headers" style="color: inherit; text-decoration: none;">
-					<h3>Headers</h3>
-				</a>
-				<pre><code><span style="color: #001080">integration</span><span style="color: #000000">.</span><span style="color: #001080">response</span><span style="color: #000000">.</span><span style="color: #001080">body</span><span style="color: #000000">.</span><span style="color: #001080">headers</span>
-</code></pre>
-				<a href="#success-response" id="success-response" style="color: inherit; text-decoration: none;">
-					<h3>Success Response</h3>
-				</a>
-				<pre><code><span style="color: #000000">#</span><span style="color: #795E26">set</span><span style="color: #000000">(</span><span style="color: #001080">$body</span><span style="color: #000000"> = </span><span style="color: #001080">$input</span><span style="color: #000000">.</span><span style="color: #795E26">path</span><span style="color: #000000">(</span><span style="color: #A31515">&#039;$.body&#039;</span><span style="color: #000000">))</span>
-<span style="color: #000000">{</span>
-<span style="color: #000000">#</span><span style="color: #795E26">foreach</span><span style="color: #000000">(</span><span style="color: #001080">$key</span><span style="color: #000000"> </span><span style="color: #0000FF">in</span><span style="color: #000000"> </span><span style="color: #001080">$body</span><span style="color: #000000">.</span><span style="color: #795E26">keySet</span><span style="color: #000000">())</span>
-<span style="color: #A31515">&quot;$key&quot;</span><span style="color: #000000"> : </span><span style="color: #A31515">&quot;$util.escapeJavaScript($body.get($key))&quot;</span>
-<span style="color: #000000">#</span><span style="color: #AF00DB">if</span><span style="color: #000000">(</span><span style="color: #001080">$foreach</span><span style="color: #000000">.</span><span style="color: #001080">hasNext</span><span style="color: #000000">),#</span><span style="color: #001080">end</span>
-<span style="color: #000000">#</span><span style="color: #001080">end</span>
-<span style="color: #000000">}</span>
-</code></pre>
-				<a href="#error-response" id="error-response" style="color: inherit; text-decoration: none;">
-					<h3>Error Response</h3>
-				</a>
-				<pre><code><span style="color: #000000">#</span><span style="color: #795E26">set</span><span style="color: #000000"> (</span><span style="color: #001080">$errorMessageObj</span><span style="color: #000000"> = </span><span style="color: #001080">$util</span><span style="color: #000000">.</span><span style="color: #795E26">parseJson</span><span style="color: #000000">(</span><span style="color: #001080">$input</span><span style="color: #000000">.</span><span style="color: #795E26">path</span><span style="color: #000000">(</span><span style="color: #A31515">&#039;$.errorMessage&#039;</span><span style="color: #000000">)))</span>
-<span style="color: #000000">{</span>
-<span style="color: #000000">    </span><span style="color: #A31515">&quot;code&quot;</span><span style="color: #000000"> : </span><span style="color: #001080">$errorMessageObj</span><span style="color: #000000">.</span><span style="color: #001080">code</span><span style="color: #000000">,</span>
-<span style="color: #000000">    </span><span style="color: #A31515">&quot;status&quot;</span><span style="color: #000000"> : </span><span style="color: #A31515">&quot;$errorMessageObj.status&quot;</span><span style="color: #000000">,</span>
-<span style="color: #000000">    </span><span style="color: #A31515">&quot;type&quot;</span><span style="color: #000000">: </span><span style="color: #A31515">&quot;$errorMessageObj.type&quot;</span><span style="color: #000000">,</span>
-<span style="color: #000000">    </span><span style="color: #A31515">&quot;message&quot;</span><span style="color: #000000"> : </span><span style="color: #A31515">&quot;$errorMessageObj.body.message&quot;</span>
-<span style="color: #000000">}</span>
+<span style="color: #000000">        </span><span style="color: #AF00DB">return</span><span style="color: #000000"> { </span><span style="color: #001080">success:</span><span style="color: #000000"> </span><span style="color: #0000FF">true</span><span style="color: #000000"> };</span>
+<span style="color: #000000">    });</span>
+<span style="color: #000000">};</span>
 </code></pre>
 				<a href="#license" id="license" style="color: inherit; text-decoration: none;">
 					<h1>License</h1>

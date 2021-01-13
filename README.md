@@ -32,9 +32,8 @@ const Secrets = require ('@aegis-framework/melan/lib/secrets');
 // Define a config.json for non-production environment
 Secrets.config(__basename + '/config.json');
 
-const [user, password] = Secrets.get('DB_USER', 'DB_PASSWORD');
+const [user, password] = await Secrets.decrypt('DB_USER', 'DB_PASSWORD');
 ```
-
 
 ## Token
 The token class provides a simple way to create encrypted tokens
@@ -53,7 +52,6 @@ let { token, payload } = Token.create({
 	scopes: ['read', 'write', 'delete']
 });
 
-
 // The read function accepts a token and a ttl value in seconds. If token provided
 // is not older than the ttl, it will be updated and returned by the function next
 // to the payload it contained. If the token has already expired, this will throw
@@ -61,65 +59,22 @@ let { token, payload } = Token.create({
 let { token, payload } = Token.read(token, 3600);
 ```
 
-# AWS Mapping Templates
-The following mapping templates need to be setup in your API Gateway:
+# Ready for API Gateway
 
-## Request
+```javascript
+exports.handler = async (event, context, callback) => {
+	const router = new Router(event, context, callback);
+  	const { request, response } = router;
 
-```
-{
-  "method": "$context.httpMethod",
-  "url": "$context.path",
-  "body" : $input.json('$'),
-  "pathParameters": {
-    #foreach($param in $input.params().path.keySet())
-    "$param": "$util.escapeJavaScript($input.params().path.get($param))" #if($foreach.hasNext),#end
+	router.allow('*');
 
-    #end
-  },
-  "queryParameters": {
-    #foreach($param in $input.params().querystring.keySet())
-    "$param": "$util.escapeJavaScript($input.params().querystring.get($param))" #if($foreach.hasNext),#end
+	return router.serve(async function () {
+		// Make sure the request comes with a valid JWT token
+		const { token, payload } = await router.authorize(1296000);
 
-    #end
-  },
-  "headers": {
-    #foreach($param in $input.params().header.keySet())
-    "$param": "$util.escapeJavaScript($input.params().header.get($param))" #if($foreach.hasNext),#end
-
-    #end
-  }
-}
-```
-
-## Response
-
-### Headers
-```
-integration.response.body.headers
-```
-
-### Success Response
-```
-#set($body = $input.path('$.body'))
-{
-#foreach($key in $body.keySet())
-"$key" : "$util.escapeJavaScript($body.get($key))"
-#if($foreach.hasNext),#end
-#end
-}
-```
-
-### Error Response
-
-```
-#set ($errorMessageObj = $util.parseJson($input.path('$.errorMessage')))
-{
-    "code" : $errorMessageObj.code,
-	"status" : "$errorMessageObj.status",
-	"type": "$errorMessageObj.type",
-    "message" : "$errorMessageObj.body.message"
-}
+		return { success: true };
+	});
+};
 ```
 
 # License
