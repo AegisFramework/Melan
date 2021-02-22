@@ -41,7 +41,17 @@ class Token {
 		return { token, payload };
 	}
 
-	public static create (payload: Record<string, any>): TokenInstance {
+	public static create (payload: Record<string, any>): TokenInstance;
+	public static create (payload: Record<string, any>, ttl: number): TokenInstance;
+	public static create (payload: Record<string, any>, ttl?: number): TokenInstance {
+
+		if (typeof ttl === 'number') {
+			return {
+				token: Token.instance().encode(JSON.stringify(payload), ttl),
+				payload,
+			};
+		}
+
 		return {
 			token: Token.instance().encode(JSON.stringify(payload)),
 			payload,

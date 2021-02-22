@@ -14,6 +14,7 @@ declare class Token {
     static read(token: string): TokenInstance;
     static read(token: string, ttl: number): TokenInstance;
     static create(payload: Record<string, any>): TokenInstance;
+    static create(payload: Record<string, any>, ttl: number): TokenInstance;
     static payload(token: string, payload?: Record<string, any>): TokenInstance;
 }
 export = Token;
