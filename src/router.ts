@@ -283,10 +283,10 @@ class Router {
 			const { origin } = this._event.headers;
 			if (typeof origin === 'string') {
 				if (this._origins.indexOf (origin) === -1 && this._origins.indexOf ('*') === -1) {
-					return this.response.error({
+					throw {
 						code: 400,
 						message: `The origin "${origin}" is not allowed to perform actions over this API.`,
-					});
+					};
 				} else {
 					const data = await callback.call(this.response);
 
@@ -299,6 +299,13 @@ class Router {
 					return this.response.send ();
 				}
 			} else {
+				if (this._origins.indexOf ('*') === -1) {
+					throw {
+						code: 400,
+						message: 'Origin not allowed to perform actions over this API.',
+					};
+				}
+
 				const data = await callback.call(this.response);
 				this.response.body (data);
 				return this.response.send ();
@@ -308,8 +315,22 @@ class Router {
 			if (typeof origin === 'string') {
 				if (this._origins.indexOf ('*') > -1) {
 					this.response.allow ('*');
-				} else {
+				} else if (this._origins.indexOf (origin) > -1) {
 					this.response.allow (origin);
+				} else {
+					this.response.body ({
+						code: 400,
+						message: 'Origin not allowed to perform actions over this API.',
+					});
+					return this.response.send ();
+				}
+			} else {
+				if (this._origins.indexOf ('*') === -1) {
+					this.response.body ({
+						code: 400,
+						message: 'Origin not allowed to perform actions over this API.',
+					});
+					return this.response.send ();
 				}
 			}
 
